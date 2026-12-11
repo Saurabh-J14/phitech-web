@@ -6,7 +6,7 @@ import AppIcon from '@/components/ui/AppIcon';
 import Wordmark from '@/components/ui/Wordmark';
 import TechLabsCredit from '@/components/ui/TechLabsCredit';
 import toast from 'react-hot-toast';
-import Button from '@/components/ui/Button';
+import LiquidButton from '@/components/rare/LiquidButton';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { authService } from '@/services/authService';
 import { useAuthStore } from '@/core/auth/authStore';
@@ -123,9 +123,16 @@ export default function LoginPage() {
             </label>
           </div>
 
-          <Button type="submit" className="mt-6 w-full justify-center" loading={mutation.isPending}>
-            Sign in
-          </Button>
+          <LiquidButton
+            type="submit"
+            disabled={mutation.isPending}
+            className="mt-6 flex w-full"
+            buttonClassName="w-full"
+            backgroundColor="bg-gradient-to-r from-brand-500 to-accent-500"
+            textColor="text-white"
+          >
+            {mutation.isPending ? 'Signing in...' : 'Sign in'}
+          </LiquidButton>
 
           <TechLabsCredit className="mt-10 justify-center lg:hidden" />
         </form>

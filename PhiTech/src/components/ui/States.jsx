@@ -1,10 +1,11 @@
-import { AlertTriangle, Inbox, Loader2 } from 'lucide-react';
+import { AlertTriangle, Inbox } from 'lucide-react';
+import LoadingSpinner from '@/components/rare/LoadingSpinner';
 import Button from './Button';
 
 export function Spinner({ label = 'Loading…' }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-10 text-sm text-ink-400">
-      <Loader2 className="h-4 w-4 animate-spin text-brand-400" /> {label}
+    <div className="flex items-center justify-center py-10">
+      <LoadingSpinner text={label} />
     </div>
   );
 }

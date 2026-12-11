@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* App theme drives `dark:` (dark is default; light is data-theme="light"). */
+@custom-variant dark (&:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *));
+
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;

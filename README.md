@@ -184,3 +184,7 @@ fix(api): handle resCode errors
 ## 📄 License
 
 Proprietary © PhiTech. All rights reserved.
+
+## Third-party credits
+
+Some UI components in `PhiTech/src/components/rare/` (Animated Tabs, Hold To Delete, Liquid Button, Liquid Tooltip, Loading Spinner) are adapted from **ShitUI** (formerly RareUI) by Swapnil Kalambe: https://shitui.in. They are used under the MIT License + Commons Clause + Attribution; the full text is in `PhiTech/src/components/rare/LICENSE`.

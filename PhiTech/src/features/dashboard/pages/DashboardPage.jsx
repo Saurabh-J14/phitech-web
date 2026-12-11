@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import clsx from 'clsx';
+import AnimatedTabs from '@/components/rare/AnimatedTabs';
+import LiquidTooltip from '@/components/rare/LiquidTooltip';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Clock3, Pencil, RefreshCw, Users, Zap } from 'lucide-react';
 import StatCard from '@/components/ui/StatCard';
@@ -63,9 +64,11 @@ export default function DashboardPage() {
             </p>
           )}
         </div>
+        <LiquidTooltip text="Reload counts, chart, table and substations" placement="bottom">
         <Button variant="secondary" icon={RefreshCw} loading={total.isFetching || completed.isFetching || pending.isFetching || substations.isFetching} onClick={refresh}>
           Refresh
         </Button>
+        </LiquidTooltip>
       </div>
 
       <div className="grid shrink-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
@@ -110,21 +113,22 @@ export default function DashboardPage() {
       </div>
 
       <section className="panel flex min-h-[320px] flex-1 flex-col overflow-hidden">
-        <div className="flex shrink-0 items-center gap-1 border-b border-line/[0.06] px-3 pt-2">
-          {Object.entries(tabs).map(([key, t]) => (
-            <button
-              key={key}
-              onClick={() => setTab(key)}
-              className={clsx(
-                'relative rounded-t-lg px-4 py-2.5 text-sm transition',
-                tab === key ? 'text-ink-50' : 'text-ink-400 hover:text-ink-100',
-              )}
-            >
-              {t.label}
-              <span className="ml-2 rounded-md bg-line/[0.06] px-1.5 py-0.5 font-mono text-[11px]">{t.query.data?.total ?? '…'}</span>
-              {tab === key && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand-400" />}
-            </button>
-          ))}
+        <div className="flex shrink-0 items-center border-b border-line/[0.06] px-3 py-2.5">
+          <AnimatedTabs
+            layoutId="dashboard-tab"
+            className="w-fit shadow-none"
+            activeTab={tab}
+            onChange={setTab}
+            tabs={Object.entries(tabs).map(([key, t]) => ({
+              id: key,
+              label: (
+                <>
+                  {t.label}
+                  <span className="rounded-md bg-current/10 px-1.5 py-0.5 font-mono text-[11px]">{t.query.data?.total ?? '…'}</span>
+                </>
+              ),
+            }))}
+          />
         </div>
         {active.isLoading && <Spinner label="Loading consumers…" />}
         {active.isError && <ErrorState error={active.error} onRetry={active.refetch} />}
