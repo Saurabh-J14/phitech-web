@@ -38,22 +38,11 @@ export default function ProfileMenu() {
     .join('')
     .slice(0, 2)
     .toUpperCase();
-  const [imageFailed, setImageFailed] = useState(false);
-  const showImage = user?.image && !imageFailed;
-
-  const Avatar = ({ size = 'h-9 w-9 text-xs' }) =>
-    showImage ? (
-      <img
-        src={user.image}
-        alt={name}
-        onError={() => setImageFailed(true)}
-        className={clsx('shrink-0 rounded-full object-cover ring-1 ring-line/10', size)}
-      />
-    ) : (
-      <div className={clsx('flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500/40 to-accent-500/40 font-semibold text-ink-50 ring-1 ring-line/10', size)}>
-        {initials || <UserRound className="h-1/2 w-1/2" />}
-      </div>
-    );
+  const Avatar = ({ size = 'h-9 w-9 text-xs' }) => (
+    <div className={clsx('flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500/40 to-accent-500/40 font-semibold text-ink-50 ring-1 ring-line/10', size)}>
+      {initials || <UserRound className="h-1/2 w-1/2" />}
+    </div>
+  );
 
   return (
     <div className="relative" ref={ref}>

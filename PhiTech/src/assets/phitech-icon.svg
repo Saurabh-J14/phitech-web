@@ -1,27 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#22d3ee"/>
-      <stop offset="1" stop-color="#4f46e5"/>
+      <stop offset="0" stop-color="#2a56c6"/>
+      <stop offset="1" stop-color="#0f2259"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff6a5c"/>
+      <stop offset="1" stop-color="#d1261c"/>
+    </linearGradient>
   </defs>
   <rect width="64" height="64" rx="15" fill="url(#bg)"/>
-  <circle cx="32" cy="32" r="22" fill="url(#glow)"/>
-  <g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round">
-    <line x1="13" y1="15" x2="25" y2="25"/>
-    <line x1="51" y1="15" x2="39" y2="25"/>
-    <line x1="13" y1="49" x2="25" y2="39"/>
-    <line x1="51" y1="49" x2="39" y2="39"/>
-  </g>
-  <g fill="#ffffff">
-    <circle cx="12" cy="14" r="4"/>
-    <circle cx="52" cy="14" r="4"/>
-    <circle cx="12" cy="50" r="4"/>
-    <circle cx="52" cy="50" r="4"/>
-  </g>
-  <path d="M35.5 15 22 35h8.5L27 49l15-21h-8.5z" fill="#ffffff" stroke="#0b1220" stroke-opacity="0.12" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+  <ellipse cx="32" cy="32" rx="15" ry="11.5" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+  <path d="M36.5 8 L23.5 35 H31 L27.5 56 L41.5 27.5 H33.5 Z" fill="url(#bolt)" stroke="#0f2259" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/>
 </svg>

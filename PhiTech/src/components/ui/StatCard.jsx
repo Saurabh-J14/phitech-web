@@ -11,21 +11,21 @@ const TONES = {
 
 export default function StatCard({ label, value, hint, icon: Icon, tone = 'cyan', loading }) {
   return (
-    <div className="panel group relative overflow-hidden p-5">
+    <div className="panel group relative h-full overflow-hidden px-5 py-4">
       <div className={clsx('pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gradient-to-br to-transparent blur-2xl', TONES[tone])} />
       <div className="relative flex items-start justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-ink-400">{label}</p>
           {loading ? (
-            <Skeleton className="mt-3 h-8 w-24" />
+            <Skeleton className="mt-2 h-7 w-20" />
           ) : (
-            <p className="mt-2 font-mono text-3xl font-medium tracking-tight text-ink-50">{formatNumber(value)}</p>
+            <p className="mt-1.5 font-mono text-[1.7rem] font-medium leading-tight tracking-tight text-ink-50">{formatNumber(value)}</p>
           )}
-          {hint && <p className="mt-1.5 text-xs text-ink-400">{hint}</p>}
+          {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
         </div>
         {Icon && (
-          <div className={clsx('flex h-10 w-10 items-center justify-center rounded-xl border border-line/[0.06] bg-ink-850', TONES[tone].split(' ')[1])}>
-            <Icon className="h-5 w-5" />
+          <div className={clsx('flex h-9 w-9 items-center justify-center rounded-xl border border-line/[0.06] bg-ink-850', TONES[tone].split(' ')[1])}>
+            <Icon className="h-[18px] w-[18px]" />
           </div>
         )}
       </div>

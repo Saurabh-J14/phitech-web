@@ -51,6 +51,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 5173,
+      host: true,
       proxy: target ? { '/api': apiProxy(target), '/images': apiProxy(target) } : undefined,
     },
   };
