@@ -133,6 +133,30 @@ For production, either host the app behind the same domain as the API (recommend
 2. Open a terminal (**View → Terminal**) in `PhiTech` and run `npm install`, then `npm run dev`.
 3. **Git → Git Changes** to commit, pull and push. **Git → Manage Branches** for branches.
 
+## 🖥️ Deploy to IIS
+
+The web app runs as a separate IIS website on the same server as the API. `PhiTech/public/web.config` is copied into `dist` on every build. It:
+- forwards `/api/*` and `/images/*` to the API at `http://localhost:2942`, so the browser only talks to one address (no CORS issues)
+- serves `index.html` for app routes such as `/consumers`, so reloading a page doesn't return a 404
+- caches the hashed files in `assets/` for a year and never caches `index.html`, so a new build is picked up right away
+
+### One-time server setup
+1. Install the IIS add-ons **URL Rewrite** and **Application Request Routing (ARR)**.
+2. In IIS Manager, select the server node → **Application Request Routing Cache** → **Server Proxy Settings** → tick **Enable proxy** → **Apply**.
+3. Create a folder for the site, e.g. `C:\inetpub\phitech-web`.
+4. **Sites → Add Website**: name `PhiTech Web`, physical path the folder above, and a free port or host name (e.g. port 80, or `phitech.yourcompany.com`).
+5. Set the site's application pool to **No Managed Code**.
+6. Add an HTTPS binding with a certificate, so passwords are not sent in plain text.
+
+### Each release
+```bash
+cd PhiTech
+npm run build
+```
+Copy everything inside `PhiTech/dist` (including `web.config`) into the site folder, replacing the old files. No IIS restart is needed.
+
+If the API is not on the same server, change `http://localhost:2942` in `public/web.config` to its address before building.
+
 ## 🌿 Git Workflow
 
 | Branch | Purpose |
