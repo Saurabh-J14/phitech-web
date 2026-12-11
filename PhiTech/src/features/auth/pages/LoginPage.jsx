@@ -83,7 +83,6 @@ export default function LoginPage() {
             <Wordmark className="text-2xl" />
           </div>
           <h2 className="text-2xl font-semibold tracking-tight text-ink-50">Sign in</h2>
-          <p className="mt-1 text-sm text-ink-400">Use the same user ID as the mobile app.</p>
 
           <div className="mt-8 space-y-4">
             <label className="block">
