@@ -18,7 +18,7 @@ export const useConsumersByFeeder = (feederId) =>
 // The lookup API only returns a consumer when the matching DT name is sent with the number.
 // Try the DT we were given first (same as the mobile app); if there is none, or it does not
 // match, take the consumer's DT from the full consumer list (shared with the dashboard) and retry.
-async function findConsumer(qc, consumerNumber, dtcName) {
+export async function findConsumer(qc, consumerNumber, dtcName) {
   const number = String(consumerNumber).trim();
   if (dtcName) {
     const found = await consumerService.getByNumber(number, dtcName);
