@@ -102,14 +102,14 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
         <NetworkPicker value={form.net} onChange={(net) => setForm((s) => ({ ...s, net }))} withDt />
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="label">Meter Number</span>
-          <input className="field font-mono" value={form.MeterNumber} onChange={set('MeterNumber')} />
+          <input className="field font-mono" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={form.MeterNumber} onChange={set('MeterNumber')} />
         </label>
         <label className="block">
           <span className="label">Mobile No.</span>
-          <input className="field" inputMode="tel" value={form.MobileNo} onChange={set('MobileNo')} />
+          <input className="field" type="tel" inputMode="tel" autoComplete="off" value={form.MobileNo} onChange={set('MobileNo')} />
         </label>
         <label className="block">
           <span className="label">Voltage (V)</span>
@@ -121,7 +121,7 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
         </label>
         <label className="block">
           <span className="label">DT Code</span>
-          <input className="field font-mono" value={form.DTCCode} onChange={set('DTCCode')} />
+          <input className="field font-mono" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={form.DTCCode} onChange={set('DTCCode')} />
         </label>
       </section>
 
@@ -133,7 +133,7 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
               <input type="radio" name="phase" value={p} checked={form.PhaseDesignation === p} onChange={set('PhaseDesignation')} className="peer sr-only" />
               <span
                 className={clsx(
-                  'inline-flex h-9 min-w-12 items-center justify-center rounded-lg border border-line/[0.08] bg-ink-850 px-3 font-mono text-sm text-ink-300 transition hover:border-line/20',
+                  'inline-flex h-10 min-w-12 items-center justify-center rounded-lg border border-line/[0.08] bg-ink-850 px-3 font-mono text-sm text-ink-300 transition hover:border-line/20',
                   PHASE_COLORS[phaseGroup(p)],
                 )}
               >
@@ -145,17 +145,17 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
       </section>
 
       <section className="space-y-4">
-        <div className="flex items-end justify-between">
+        <div className="flex items-center justify-between gap-2">
           <p className="label mb-0">Location</p>
-          <Button type="button" variant="ghost" size="sm" icon={Crosshair} loading={locating} onClick={locate}>
+          <Button type="button" variant="ghost" size="sm" className="h-9" icon={Crosshair} loading={locating} onClick={locate}>
             Use my location
           </Button>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <input className="field font-mono" placeholder="Latitude" value={form.Latitude} onChange={set('Latitude')} />
-          <input className="field font-mono" placeholder="Longitude" value={form.Longitude} onChange={set('Longitude')} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <input className="field font-mono" placeholder="Latitude" aria-label="Latitude" autoComplete="off" value={form.Latitude} onChange={set('Latitude')} />
+          <input className="field font-mono" placeholder="Longitude" aria-label="Longitude" autoComplete="off" value={form.Longitude} onChange={set('Longitude')} />
         </div>
-        <input className="field" placeholder="Address / landmark" value={form.Location} onChange={set('Location')} />
+        <input className="field" placeholder="Address / landmark" aria-label="Address or landmark" value={form.Location} onChange={set('Location')} />
       </section>
 
       <section>
@@ -163,27 +163,27 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
         {preview ? (
           <div className="relative overflow-hidden rounded-xl border border-line/[0.08]">
             <img src={preview} alt="Selected" className="max-h-64 w-full bg-ink-950 object-contain" />
-            <button type="button" onClick={() => setImage(null)} className="absolute right-2 top-2 rounded-lg bg-black/60 p-1.5 text-white hover:bg-black/80" aria-label="Remove photo">
+            <button type="button" onClick={() => setImage(null)} className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-lg bg-black/60 text-white hover:bg-black/80" aria-label="Remove photo">
               <X className="h-4 w-4" />
             </button>
           </div>
         ) : (
           <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line/10 bg-ink-850/50 px-4 py-8 text-center transition hover:border-brand-500/40 hover:bg-brand-500/[0.03]">
             <Camera className="h-6 w-6 text-ink-400" />
-            <span className="text-sm text-ink-300">Click to upload a photo</span>
+            <span className="text-sm text-ink-300">Take or upload a photo</span>
             <span className="text-xs text-ink-400">JPG or PNG</span>
             <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => setImage(e.target.files?.[0] ?? null)} />
           </label>
         )}
       </section>
 
-      <div className="flex justify-end gap-2 border-t border-line/[0.06] pt-5">
+      <div className="grid grid-cols-2 gap-2 border-t border-line/[0.06] pt-5 sm:flex sm:justify-end">
         {onDone && (
-          <Button type="button" variant="secondary" onClick={onDone}>
+          <Button type="button" variant="secondary" className="justify-center" onClick={onDone}>
             Cancel
           </Button>
         )}
-        <Button type="submit" icon={Save} loading={update.isPending}>
+        <Button type="submit" icon={Save} className={clsx('justify-center', !onDone && 'col-span-2')} loading={update.isPending}>
           Update consumer
         </Button>
       </div>

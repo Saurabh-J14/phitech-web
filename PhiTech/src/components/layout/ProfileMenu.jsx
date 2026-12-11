@@ -17,10 +17,10 @@ export default function ProfileMenu() {
     if (!open) return;
     const close = (e) => !ref.current?.contains(e.target) && setOpen(false);
     const esc = (e) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('mousedown', close);
+    document.addEventListener('pointerdown', close);
     document.addEventListener('keydown', esc);
     return () => {
-      document.removeEventListener('mousedown', close);
+      document.removeEventListener('pointerdown', close);
       document.removeEventListener('keydown', esc);
     };
   }, [open]);
@@ -62,7 +62,7 @@ export default function ProfileMenu() {
       </button>
 
       {open && (
-        <div role="menu" className="panel absolute right-0 top-[calc(100%+8px)] z-50 w-72 overflow-hidden bg-ink-900/95 p-0 shadow-2xl">
+        <div role="menu" className="panel absolute right-0 top-[calc(100%+8px)] z-50 w-[min(18rem,calc(100vw-1.5rem))] overflow-hidden bg-ink-900/95 p-0 shadow-2xl">
           <div className="flex items-center gap-3 border-b border-line/[0.06] p-4">
             <Avatar size="h-11 w-11 text-sm" />
             <div className="min-w-0">

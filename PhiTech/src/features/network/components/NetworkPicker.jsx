@@ -9,7 +9,7 @@ export default function NetworkPicker({ value, onChange, withDt = false }) {
   const dts = useDts(withDt ? value.feederId : null);
 
   return (
-    <div className={`grid gap-4 ${withDt ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+    <div className={`grid grid-cols-1 gap-4 ${withDt ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
       <Select
         label="Substation"
         value={value.substation}

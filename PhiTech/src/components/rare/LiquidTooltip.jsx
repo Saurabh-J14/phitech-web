@@ -87,6 +87,8 @@ export default function LiquidTooltip({ text, children, className, popupClassNam
         ref={triggerRef}
         className={clsx('relative inline-flex', className)}
         onMouseEnter={() => {
+          // Touch screens fire a fake hover on tap that never ends, so skip the tooltip there.
+          if (window.matchMedia('(hover: none)').matches) return;
           updatePosition();
           setIsHovered(true);
         }}

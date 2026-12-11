@@ -7,7 +7,7 @@ function Field({ label, children, mono }) {
   return (
     <div className="min-w-0">
       <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-400">{label}</dt>
-      <dd className={`mt-1 truncate text-sm text-ink-100 ${mono ? 'font-mono' : ''}`}>{children || '—'}</dd>
+      <dd className={`mt-1 text-sm text-ink-100 [overflow-wrap:anywhere] ${mono ? 'font-mono' : ''}`}>{children || '—'}</dd>
     </div>
   );
 }
@@ -18,7 +18,7 @@ function Section({ icon: Icon, title, children }) {
       <p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-300">
         <Icon className="h-3.5 w-3.5 text-brand-400" /> {title}
       </p>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4">{children}</dl>
+      <dl className="grid grid-cols-1 gap-x-4 gap-y-3 min-[380px]:grid-cols-2 min-[380px]:gap-y-4">{children}</dl>
     </div>
   );
 }
@@ -30,12 +30,12 @@ export default function ConsumerProfile({ consumer }) {
 
   return (
     <div className="space-y-4">
-      <div className="panel relative overflow-hidden p-5">
+      <div className="panel relative overflow-hidden p-4 sm:p-5">
         <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-brand-500/15 blur-3xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-400">Consumer Number</p>
-            <p className="mt-1 font-mono text-2xl text-ink-50">{f.number(consumer)}</p>
+            <p className="mt-1 break-all font-mono text-xl text-ink-50 sm:text-2xl">{f.number(consumer)}</p>
             <p className="mt-1 text-xs text-ink-400">Last updated {formatDate(f.createdOn(consumer))}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -45,7 +45,7 @@ export default function ConsumerProfile({ consumer }) {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Section icon={Gauge} title="Connection">
           <Field label="Meter Number" mono>{f.meter(consumer)}</Field>
           <Field label="Phase">{f.phase(consumer)}</Field>
@@ -53,7 +53,7 @@ export default function ConsumerProfile({ consumer }) {
           <Field label="Sanctioned Load">{f.load(consumer) && `${Number(f.load(consumer))} kW`}</Field>
           <Field label="Mobile">
             {f.mobile(consumer) && (
-              <a href={`tel:${f.mobile(consumer)}`} className="inline-flex items-center gap-1 hover:text-brand-400">
+              <a href={`tel:${f.mobile(consumer)}`} className="-my-2.5 inline-flex min-h-10 items-center gap-1 hover:text-brand-400">
                 <Phone className="h-3 w-3" /> {f.mobile(consumer)}
               </a>
             )}

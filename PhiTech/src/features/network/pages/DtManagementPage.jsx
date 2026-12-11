@@ -44,11 +44,11 @@ export default function DtManagementPage() {
     <>
       <PageHeader eyebrow="Network" title="DT Management" description="Add or remove distribution transformers (DTC) on a feeder." />
 
-      <Card className="mb-6">
+      <Card className="mb-4 sm:mb-6">
         <NetworkPicker value={net} onChange={setNet} />
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card title="Transformers" subtitle={net.feederId ? `Feeder ${net.feederId}` : 'Select a feeder'} icon={Cable} bodyClassName="p-0">
           {!net.feederId && <EmptyState icon={Cable} title="No feeder selected" message="Pick a substation and feeder above." />}
           {net.feederId && dts.isLoading && <Spinner label="Loading DTs…" />}
@@ -89,7 +89,7 @@ export default function DtManagementPage() {
           )}
         </Card>
 
-        <Card title="Add new DT" subtitle="Creates a DT on the selected feeder" icon={Plus}>
+        <Card title="Add new DT" subtitle="Creates a DT on the selected feeder" icon={Plus} className="order-first xl:order-none">
           <form onSubmit={add} className="space-y-4">
             <div className="rounded-lg border border-line/[0.06] bg-ink-850/60 p-3 text-xs text-ink-400">
               <p>
@@ -101,7 +101,7 @@ export default function DtManagementPage() {
             </div>
             <label className="block">
               <span className="label">DT Name</span>
-              <input className="field" disabled={!net.feederId} value={newDt} onChange={(e) => setNewDt(e.target.value)} placeholder="e.g. ALIBAG4" />
+              <input className="field" disabled={!net.feederId} autoCapitalize="characters" autoCorrect="off" spellCheck={false} enterKeyHint="done" value={newDt} onChange={(e) => setNewDt(e.target.value)} placeholder="e.g. ALIBAG4" />
             </label>
             <Button type="submit" icon={Plus} className="w-full justify-center" disabled={!net.feederId} loading={createDt.isPending}>
               Add DT

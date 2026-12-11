@@ -29,7 +29,7 @@ export default function AnimatedTabs({ tabs, activeTab, onChange, className, lay
             onTouchStart={() => setHoveredTab(null)}
             whileTap={{ scale: 0.95 }}
             className={clsx(
-              'relative z-10 cursor-pointer whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold outline-none transition-colors duration-200',
+              'relative z-10 min-h-9 cursor-pointer whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold outline-none transition-colors duration-200 sm:px-4 sm:text-sm',
               isActive ? 'text-white dark:text-black' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200',
             )}
             style={{ WebkitTapHighlightColor: 'transparent' }}
@@ -51,7 +51,7 @@ export default function AnimatedTabs({ tabs, activeTab, onChange, className, lay
                 transition={{ duration: 0.15 }}
               />
             )}
-            <span className="relative z-10 flex items-center gap-2">{tab.label}</span>
+            <span className="relative z-10 flex items-center gap-1.5 sm:gap-2">{tab.label}</span>
           </motion.button>
         );
       })}

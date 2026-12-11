@@ -74,6 +74,28 @@
   #root {
     height: 100%;
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Removes the tap delay on older mobile browsers. */
+  a,
+  button,
+  select,
+  input,
+  label,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+  /* iOS zooms the page when a field under 16px gets focus; keep phones at 16px. */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
   body {
     @apply bg-ink-950 font-sans text-ink-100 antialiased;
     background-image:
@@ -81,6 +103,12 @@
       radial-gradient(700px 400px at -10% 110%, var(--page-glow-b), transparent 60%);
     background-attachment: fixed;
     transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  /* Fixed backgrounds repaint badly on touch devices (iOS ignores them). */
+  @media (hover: none) {
+    body {
+      background-attachment: scroll;
+    }
   }
   ::selection {
     @apply bg-brand-500/30;
@@ -108,3 +136,9 @@
       linear-gradient(90deg, color-mix(in oklab, var(--color-line) 4%, transparent) 1px, transparent 1px);
     background-size: 32px 32px;
   }}
+
+/* Full-height app shell: dvh follows the mobile browser bar, vh is the fallback. */
+.min-h-app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}

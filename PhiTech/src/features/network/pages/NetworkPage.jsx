@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { Building2, Cable, ChevronRight, GitBranch, Search, Users } from 'lucide-react';
@@ -27,7 +27,7 @@ function FeederCard({ substation, feederId, onOpen }) {
       </div>
       <button
         onClick={() => onOpen({ substation, feederId })}
-        className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-ink-300 hover:text-brand-400"
+        className="-mx-2 mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-ink-300 hover:text-brand-400"
       >
         <Users className="h-3.5 w-3.5" /> View consumers
       </button>
@@ -41,6 +41,15 @@ export default function NetworkPage() {
   const [selected, setSelected] = useState('');
   const [query, setQuery] = useState('');
   const feeders = useFeeders(selected);
+  const feedersRef = useRef(null);
+
+  // On phones the feeder list sits below the substations, so bring it into view.
+  const pick = (name) => {
+    setSelected(name);
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      requestAnimationFrame(() => feedersRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
+  };
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -51,21 +60,21 @@ export default function NetworkPage() {
     <>
       <PageHeader eyebrow="Network" title="Substations & Feeders" description="Browse the network: substation → feeder → distribution transformer." />
 
-      <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
         <Card title="Substations" subtitle={`${substations.data?.length ?? 0} total`} icon={Building2} bodyClassName="p-0">
           <div className="border-b border-line/[0.06] p-3">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-              <input className="field h-9 pl-9" placeholder="Filter substations…" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input className="field h-10 pl-9 sm:h-9" type="search" enterKeyHint="search" autoComplete="off" aria-label="Filter substations" placeholder="Filter substations…" value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
           </div>
-          <div className="max-h-[560px] overflow-y-auto p-2">
+          <div className="max-h-72 overflow-y-auto overscroll-contain p-2 lg:max-h-[560px]">
             {substations.isLoading && Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="my-2 h-9 w-full" />)}
             {substations.isError && <ErrorState error={substations.error} onRetry={substations.refetch} />}
             {list.map((name) => (
               <button
                 key={name}
-                onClick={() => setSelected(name)}
+                onClick={() => pick(name)}
                 className={clsx(
                   'flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition',
                   selected === name ? 'bg-brand-500/10 text-ink-50 ring-1 ring-brand-500/30' : 'text-ink-300 hover:bg-line/[0.04]',
@@ -79,19 +88,21 @@ export default function NetworkPage() {
           </div>
         </Card>
 
+        <div ref={feedersRef} className="min-w-0 scroll-mt-20">
         <Card title={selected || 'Feeders'} subtitle={selected ? `${feeders.data?.length ?? 0} feeders` : 'Select a substation'} icon={GitBranch}>
-          {!selected && <EmptyState icon={GitBranch} title="No substation selected" message="Choose a substation on the left to load its feeders and DTs." />}
+          {!selected && <EmptyState icon={GitBranch} title="No substation selected" message="Choose a substation to load its feeders and DTs." />}
           {selected && feeders.isLoading && <Spinner label="Loading feeders…" />}
           {selected && feeders.isError && <ErrorState error={feeders.error} onRetry={feeders.refetch} />}
           {selected && feeders.isSuccess && feeders.data.length === 0 && <EmptyState title="No feeders on this substation" />}
           {selected && feeders.isSuccess && feeders.data.length > 0 && (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {feeders.data.map((f) => (
                 <FeederCard key={f} substation={selected} feederId={f} onOpen={(state) => navigate('/consumers', { state })} />
               ))}
             </div>
           )}
         </Card>
+        </div>
       </div>
     </>
   );
