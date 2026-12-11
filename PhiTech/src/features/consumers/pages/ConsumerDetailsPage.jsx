@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Pencil, Search, UserSearch } from 'lucide-react';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
+import Drawer from '@/components/ui/Drawer';
+import PageHeader from '@/components/ui/PageHeader';
+import { EmptyState, ErrorState, Spinner } from '@/components/ui/States';
+import { useConsumer } from '../hooks/useConsumers';
+import ConsumerProfile from '../components/ConsumerProfile';
+import ConsumerUpdateForm from '../components/ConsumerUpdateForm';
+
+export default function ConsumerDetailsPage() {
+  const navigate = useNavigate();
+  const { consumerNumber = '' } = useParams();
+  const [params] = useSearchParams();
+  const dtFromList = params.get('dt') ?? '';
+  const [input, setInput] = useState(consumerNumber);
+  const [editing, setEditing] = useState(false);
+  const consumer = useConsumer(consumerNumber, dtFromList);
+
+  useEffect(() => setInput(consumerNumber), [consumerNumber]);
+
+  const search = (e) => {
+    e.preventDefault();
+    const value = input.trim();
+    if (value) navigate(`/consumers/search/${encodeURIComponent(value)}`);
+  };
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Consumers"
+        title="Consumer Details"
+        description="Look up a consumer by number, check their details and update the survey."
+        actions={
+          consumer.data && (
+            <Button icon={Pencil} onClick={() => setEditing(true)}>
+              Update consumer
+            </Button>
+          )
+        }
+      />
+
+      <Card className="mb-6">
+        <form onSubmit={search} className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <input className="field pl-9 font-mono" placeholder="Enter consumer number, e.g. 32510017002" value={input} onChange={(e) => setInput(e.target.value)} />
+          </div>
+          <Button type="submit" icon={Search}>
+            Search
+          </Button>
+        </form>
+        {dtFromList && <p className="mt-3 text-xs text-ink-400">Mapping to DT <span className="font-medium text-brand-400">{dtFromList}</span></p>}
+      </Card>
+
+      {!consumerNumber && (
+        <Card>
+          <EmptyState icon={UserSearch} title="Search for a consumer" message="Enter a consumer number above, or open one from the Consumer List." />
+        </Card>
+      )}
+      {consumerNumber && consumer.isLoading && <Spinner label="Fetching consumer…" />}
+      {consumerNumber && consumer.isError && (
+        <Card>
+          <ErrorState error={consumer.error} onRetry={consumer.refetch} />
+        </Card>
+      )}
+      {consumerNumber && consumer.isSuccess && !consumer.data && (
+        <Card>
+          <EmptyState icon={UserSearch} title="Consumer not found" message={`No consumer with number ${consumerNumber}.`} />
+        </Card>
+      )}
+      {consumer.data && <ConsumerProfile consumer={consumer.data} />}
+
+      <Drawer open={editing} onClose={() => setEditing(false)} title="Update consumer" subtitle={consumerNumber} width="max-w-2xl">
+        {consumer.data && <ConsumerUpdateForm consumer={consumer.data} dtFromList={dtFromList} onDone={() => setEditing(false)} />}
+      </Drawer>
+    </>
+  );
+}
