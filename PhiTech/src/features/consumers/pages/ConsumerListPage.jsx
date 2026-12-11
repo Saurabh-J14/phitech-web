@@ -27,7 +27,7 @@ export default function ConsumerListPage() {
         description="Pick substation, feeder and the DT to map. Then open a consumer to update their details."
       />
 
-      <Card className="mb-6">
+      <Card className="mb-4 sm:mb-6">
         <NetworkPicker value={net} onChange={setNet} withDt />
         {net.feederId && !net.dtName && (
           <p className="mt-3 text-xs text-amber-300/80">Tip: select a DT. The consumer you open will be mapped to it, like in the mobile app.</p>
@@ -44,10 +44,11 @@ export default function ConsumerListPage() {
             searchPlaceholder="Search consumer number…"
             onRowClick={open}
             columns={[
-              { key: 'idx', header: '#', render: (n) => <span className="text-ink-400">{consumers.data.indexOf(n) + 1}</span> },
+              { key: 'idx', header: '#', hideOnMobile: true, render: (n) => <span className="text-ink-400">{consumers.data.indexOf(n) + 1}</span> },
               {
                 key: 'number',
                 header: 'Consumer Number',
+                mobileTitle: true,
                 render: (n) => (
                   <span className="inline-flex items-center gap-2 font-mono text-sm text-brand-400">
                     <Hash className="h-3.5 w-3.5 text-ink-400" /> {n}
@@ -58,6 +59,7 @@ export default function ConsumerListPage() {
               {
                 key: 'open',
                 header: '',
+                hideOnMobile: true,
                 render: () => (
                   <span className="flex items-center justify-end gap-1 text-xs text-ink-400">
                     Open <ArrowUpRight className="h-3.5 w-3.5" />

@@ -57,7 +57,7 @@ export default function Sidebar({ open, onClose }) {
       />
       <aside
         className={clsx(
-          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line/[0.06] bg-ink-900/95 backdrop-blur-xl transition-transform lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-40 flex w-[min(16rem,85vw)] flex-col lg:w-64 border-r border-line/[0.06] bg-ink-900/95 backdrop-blur-xl transition-transform lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
@@ -80,7 +80,7 @@ export default function Sidebar({ open, onClose }) {
                 type="button"
                 onClick={() => toggleGroup(group.section)}
                 aria-expanded={!collapsed[group.section]}
-                className="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-400/70 transition hover:text-ink-300"
+                className="flex min-h-8 w-full items-center justify-between rounded-md px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-400/70 transition hover:text-ink-300"
               >
                 {group.section}
                 <ChevronDown className={clsx('h-3.5 w-3.5 transition-transform duration-200', collapsed[group.section] && '-rotate-90')} />
@@ -95,7 +95,7 @@ export default function Sidebar({ open, onClose }) {
                       onClick={onClose}
                       className={({ isActive }) =>
                         clsx(
-                          'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition',
+                          'group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition lg:py-2',
                           isActive ? 'bg-brand-500/10 text-ink-50' : 'text-ink-300 hover:bg-line/[0.04] hover:text-ink-50',
                         )
                       }
@@ -116,7 +116,7 @@ export default function Sidebar({ open, onClose }) {
           ))}
         </nav>
 
-        <div className="m-3 rounded-xl border border-line/[0.06] bg-ink-850/80 p-3">
+        <div className="m-3 mb-[max(0.75rem,env(safe-area-inset-bottom))] rounded-xl border border-line/[0.06] bg-ink-850/80 p-3">
           <div className="flex items-center gap-2 text-xs text-ink-300">
             <span className="relative flex h-2 w-2">
               <span className={clsx('absolute inline-flex h-full w-full animate-ping rounded-full opacity-60', STATUS_DOT[status.tone])} />

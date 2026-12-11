@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { consumerFields as f } from '@/features/consumers/consumerFields';
 import { formatNumber } from '@/utils/format';
@@ -22,13 +22,29 @@ function groupBySubstation(completed, pending) {
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 }
 
-function SubstationTick({ x, y, payload }) {
+const NARROW_QUERY = '(max-width: 639px)';
+
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW_QUERY);
+    const onChange = () => setNarrow(mq.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+  return narrow;
+}
+
+function SubstationTick({ x, y, payload, index = 0, narrow = false }) {
   const words = String(payload.value).split(/\s+/);
   const lines = words.length > 1 ? [words.slice(0, -1).join(' '), words[words.length - 1]] : words;
+  // Phones: every other label drops a row, so neighbours never overlap.
+  const offset = narrow && index % 2 === 1 ? 26 : 0;
+  const lineHeight = narrow ? 11 : 13;
   return (
-    <text x={x} y={y + 12} textAnchor="middle" fill="var(--color-ink-400)" fontSize={10.5}>
+    <text x={x} y={y + 12 + offset} textAnchor="middle" fill="var(--color-ink-400)" fontSize={narrow ? 9 : 10.5}>
       {lines.map((line, i) => (
-        <tspan key={i} x={x} dy={i === 0 ? 0 : 13}>
+        <tspan key={i} x={x} dy={i === 0 ? 0 : lineHeight}>
           {line}
         </tspan>
       ))}
@@ -58,10 +74,11 @@ function HoverBand({ points, top, height }) {
 
 export default function SurveyChart({ completed = [], pending = [] }) {
   const data = useMemo(() => groupBySubstation(completed, pending), [completed, pending]);
+  const narrow = useNarrow();
 
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <AreaChart data={data} margin={{ top: 22, right: 20, bottom: 0, left: -14 }}>
+      <AreaChart data={data} margin={{ top: 22, right: narrow ? 14 : 20, bottom: 0, left: narrow ? -18 : -14 }}>
         <defs>
           {Object.entries(SERIES).map(([key, s]) => [
             <linearGradient key={`${key}-stroke`} id={`${key}Stroke`} x1="0" y1="0" x2="1" y2="0">
@@ -75,7 +92,15 @@ export default function SurveyChart({ completed = [], pending = [] }) {
           ])}
         </defs>
         <CartesianGrid vertical={false} stroke="var(--color-line)" strokeOpacity={0.07} strokeDasharray="4 6" />
-        <XAxis dataKey="name" axisLine={false} tickLine={false} interval={0} height={34} padding={{ left: 28, right: 28 }} tick={<SubstationTick />} />
+        <XAxis
+          dataKey="name"
+          axisLine={false}
+          tickLine={false}
+          interval={0}
+          height={narrow ? 62 : 34}
+          padding={narrow ? { left: 26, right: 26 } : { left: 28, right: 28 }}
+          tick={<SubstationTick narrow={narrow} />}
+        />
         <YAxis
           domain={[0, (max) => Math.max(1, Math.ceil(max * 1.3))]}
           allowDecimals={false}

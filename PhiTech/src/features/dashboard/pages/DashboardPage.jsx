@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import AnimatedTabs from '@/components/rare/AnimatedTabs';
 import LiquidTooltip from '@/components/rare/LiquidTooltip';
 import { useNavigate } from 'react-router-dom';
@@ -36,6 +36,15 @@ export default function DashboardPage() {
   const substations = useSubstations();
   const [tab, setTab] = useState('completed');
   const [selected, setSelected] = useState(null);
+  const tableRef = useRef(null);
+
+  // On phones and tablets the table sits below the cards, so bring it into view.
+  const showTab = (key) => {
+    setTab(key);
+    if (window.matchMedia('(max-width: 1279px)').matches) {
+      requestAnimationFrame(() => tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
+  };
 
   const tabs = {
     total: { label: 'All consumers', query: total },
@@ -71,15 +80,15 @@ export default function DashboardPage() {
         </LiquidTooltip>
       </div>
 
-      <div className="grid shrink-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <button className="text-left" onClick={() => setTab('total')}>
+      <div className="grid shrink-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        <button className="text-left" onClick={() => showTab('total')}>
           <StatCard label="Total Consumers" value={totalCount} icon={Users} tone="cyan" loading={total.isLoading} hint="All registered consumers" />
         </button>
-        <button className="text-left" onClick={() => setTab('completed')}>
+        <button className="text-left" onClick={() => showTab('completed')}>
           <StatCard label="Completed" value={doneCount} icon={CheckCircle2} tone="green" loading={completed.isLoading} hint={`${percent}% surveyed`} />
         </button>
-        <button className="text-left" onClick={() => setTab('pending')}>
+        <button className="text-left" onClick={() => showTab('pending')}>
           <StatCard label="Pending" value={pendingCount} icon={Clock3} tone="amber" loading={pending.isLoading} hint="Waiting for field update" />
         </button>
         <button className="text-left" onClick={() => navigate('/network')}>
@@ -88,7 +97,7 @@ export default function DashboardPage() {
       </div>
 
       <section className="panel flex flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5">
           <div>
             <h2 className="text-sm font-semibold text-ink-100">Survey progress by substation</h2>
             <p className="text-xs text-ink-400">Completed vs pending consumers</p>
@@ -102,7 +111,7 @@ export default function DashboardPage() {
             <span className="rounded-full border border-line/[0.08] px-2.5 py-1 font-mono text-ink-100">{percent}% complete</span>
           </div>
         </header>
-        <div className="h-[220px] px-2 pb-2 xl:h-auto xl:min-h-[170px] xl:flex-1">
+        <div className="h-[250px] px-1 pb-2 sm:h-[220px] sm:px-2 xl:h-auto xl:min-h-[170px] xl:flex-1">
           {completed.isLoading || pending.isLoading ? (
             <Skeleton className="m-3 h-[150px]" />
           ) : (
@@ -112,11 +121,11 @@ export default function DashboardPage() {
       </section>
       </div>
 
-      <section className="panel flex min-h-[320px] flex-1 flex-col overflow-hidden">
-        <div className="flex shrink-0 items-center border-b border-line/[0.06] px-3 py-2.5">
+      <section ref={tableRef} className="panel flex min-h-[320px] flex-1 scroll-mt-20 flex-col overflow-hidden">
+        <div className="flex shrink-0 items-center overflow-x-auto border-b border-line/[0.06] px-3 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <AnimatedTabs
             layoutId="dashboard-tab"
-            className="w-fit shadow-none"
+            className="w-max shrink-0 shadow-none"
             activeTab={tab}
             onChange={setTab}
             tabs={Object.entries(tabs).map(([key, t]) => ({

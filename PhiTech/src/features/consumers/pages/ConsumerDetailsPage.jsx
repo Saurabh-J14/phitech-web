@@ -42,13 +42,22 @@ export default function ConsumerDetailsPage() {
         }
       />
 
-      <Card className="mb-6">
+      <Card className="mb-4 sm:mb-6">
         <form onSubmit={search} className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-            <input className="field pl-9 font-mono" placeholder="Enter consumer number, e.g. 32510017002" value={input} onChange={(e) => setInput(e.target.value)} />
+            <input
+              className="field pl-9 font-mono"
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              aria-label="Consumer number"
+              placeholder="Consumer number, e.g. 32510017002"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+            />
           </div>
-          <Button type="submit" icon={Search}>
+          <Button type="submit" icon={Search} className="justify-center">
             Search
           </Button>
         </form>
