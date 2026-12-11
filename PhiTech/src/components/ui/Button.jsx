@@ -24,8 +24,9 @@ export default function Button({ variant = 'primary', size = 'md', loading, icon
         SIZES[size],
         className,
       )}
-      disabled={loading || props.disabled}
       {...props}
+      disabled={loading || props.disabled}
+      aria-busy={loading || undefined}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : Icon && <Icon className="h-4 w-4" />}
       {children}

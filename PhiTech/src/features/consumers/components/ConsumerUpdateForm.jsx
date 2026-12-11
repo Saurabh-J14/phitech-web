@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
-import { Camera, Crosshair, Save, X } from 'lucide-react';
+import { Camera, Crosshair, Loader2, Save, X } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { PHASES } from '@/core/api/requestBodies';
 import { useAuthStore } from '@/core/auth/authStore';
@@ -9,6 +9,7 @@ import NetworkPicker from '@/features/network/components/NetworkPicker';
 import { useUpdateConsumer } from '../hooks/useConsumers';
 import { consumerFields as f } from '../consumerFields';
 import { phaseGroup } from './PhaseBadge';
+import { compressImage, formatBytes } from '@/utils/compressImage';
 
 const PHASE_COLORS = { A: 'peer-checked:border-red-400/60 peer-checked:bg-red-500/15 peer-checked:text-red-200', B: 'peer-checked:border-yellow-300/60 peer-checked:bg-yellow-400/15 peer-checked:text-yellow-100', C: 'peer-checked:border-blue-400/60 peer-checked:bg-blue-500/15 peer-checked:text-blue-200' };
 
@@ -32,6 +33,9 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
   const [form, setForm] = useState(() => initialState(consumer, dtFromList));
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [photoInfo, setPhotoInfo] = useState(null);
+  const [preparing, setPreparing] = useState(false);
+  const pickId = useRef(0);
   const [locating, setLocating] = useState(false);
 
   useEffect(() => {
@@ -40,6 +44,27 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [image]);
+
+  // Shrink camera photos before upload so they send quickly on mobile data.
+  const pickPhoto = async (e) => {
+    const picked = e.target.files?.[0] ?? null;
+    e.target.value = ''; // allow picking the same photo again
+    if (!picked) return;
+    const id = ++pickId.current;
+    setPreparing(true);
+    const result = await compressImage(picked);
+    if (id !== pickId.current) return; // a newer photo was picked meanwhile
+    setImage(result.file);
+    setPhotoInfo({ size: result.file.size, original: result.originalBytes, compressed: result.compressed });
+    setPreparing(false);
+  };
+
+  const removePhoto = () => {
+    pickId.current += 1;
+    setImage(null);
+    setPhotoInfo(null);
+    setPreparing(false);
+  };
 
   const set = (key) => (e) => setForm((s) => ({ ...s, [key]: e.target.value }));
 
@@ -64,6 +89,7 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
     if (!PHASES.includes(form.PhaseDesignation)) return toast.error('Select a valid phase');
     if (!form.MeterNumber.trim()) return toast.error('Meter number is required');
     if (!form.net.feederId || !form.net.dtName) return toast.error('Select substation, feeder and DT');
+    if (preparing) return toast.error('Photo is still being prepared, please wait a moment');
 
     const fields = {
       MeterNumber: form.MeterNumber.trim(),
@@ -160,19 +186,29 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
 
       <section>
         <p className="label">Meter photo</p>
-        {preview ? (
+        {preparing ? (
+          <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-line/10 bg-ink-850/50 px-4 py-8 text-sm text-ink-300" role="status">
+            <Loader2 className="h-4 w-4 animate-spin text-brand-400" /> Preparing photo…
+          </div>
+        ) : preview ? (
           <div className="relative overflow-hidden rounded-xl border border-line/[0.08]">
             <img src={preview} alt="Selected" className="max-h-64 w-full bg-ink-950 object-contain" />
-            <button type="button" onClick={() => setImage(null)} className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-lg bg-black/60 text-white hover:bg-black/80" aria-label="Remove photo">
+            <button type="button" onClick={removePhoto} className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-lg bg-black/60 text-white hover:bg-black/80" aria-label="Remove photo">
               <X className="h-4 w-4" />
             </button>
+            {photoInfo && (
+              <p className="border-t border-line/[0.06] bg-ink-850/60 px-3 py-2 text-xs text-ink-400">
+                Ready to upload: <span className="font-medium text-ink-100">{formatBytes(photoInfo.size)}</span>
+                {photoInfo.compressed && <> (was {formatBytes(photoInfo.original)})</>}
+              </p>
+            )}
           </div>
         ) : (
           <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line/10 bg-ink-850/50 px-4 py-8 text-center transition hover:border-brand-500/40 hover:bg-brand-500/[0.03]">
             <Camera className="h-6 w-6 text-ink-400" />
             <span className="text-sm text-ink-300">Take or upload a photo</span>
             <span className="text-xs text-ink-400">JPG or PNG</span>
-            <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => setImage(e.target.files?.[0] ?? null)} />
+            <input type="file" accept="image/*" capture="environment" className="hidden" onChange={pickPhoto} />
           </label>
         )}
       </section>
@@ -183,7 +219,7 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
             Cancel
           </Button>
         )}
-        <Button type="submit" icon={Save} className={clsx('justify-center', !onDone && 'col-span-2')} loading={update.isPending}>
+        <Button type="submit" icon={Save} className={clsx('justify-center', !onDone && 'col-span-2')} loading={update.isPending} disabled={preparing}>
           Update consumer
         </Button>
       </div>
