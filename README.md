@@ -123,7 +123,17 @@ cp .env.example .env      # then set VITE_API_PROXY_TARGET to the API server
 npm run dev       # http://localhost:5173
 npm run build     # production build in PhiTech/dist
 npm run preview   # serve the production build
+npm test          # run the automated tests once
+npm run test:watch  # re-run tests on every save while coding
 ```
+
+### Tests
+Tests use [Vitest](https://vitest.dev) and live next to the code they check (`*.test.js`). Run `npm test` before opening a pull request; every test must pass. They cover:
+- API client: response unwrapping, readable error messages, sign-out on 401
+- Login: only response fields are kept, the password is never stored, role names
+- Consumer search: finding a consumer by number when the DT is missing or wrong
+- Consumer fields, date formatting, and the dashboard chart grouping
+- Meter photo compression rules
 
 In development, Vite forwards `/api` and `/images` to `VITE_API_PROXY_TARGET`, so the browser has no CORS problems.
 For production, either host the app behind the same domain as the API (recommended), or set `VITE_API_BASE_URL` and enable CORS on the API.
@@ -179,7 +189,8 @@ fix(api): handle resCode errors
 - [ ] Map view of surveyed consumers
 - [ ] Export lists to Excel / PDF
 - [ ] Role-based access
-- [ ] Unit tests and CI
+- [x] Unit tests (`npm test`)
+- [ ] Run tests automatically on GitHub (CI)
 
 ## 📄 License
 

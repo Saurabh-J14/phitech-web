@@ -1,26 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { consumerFields as f } from '@/features/consumers/consumerFields';
 import { formatNumber } from '@/utils/format';
+import { groupBySubstation } from '../surveyData';
 
 export const SERIES = {
   completed: { label: 'Completed', from: '#22d3ee', to: '#3b82f6' },
   pending: { label: 'Pending', from: '#ec4899', to: '#8b5cf6' },
 };
-
-function groupBySubstation(completed, pending) {
-  const map = new Map();
-  const add = (rows, key) =>
-    rows.forEach((r) => {
-      const name = f.substation(r) || '—';
-      const entry = map.get(name) ?? { name, completed: 0, pending: 0 };
-      entry[key] += 1;
-      map.set(name, entry);
-    });
-  add(completed, 'completed');
-  add(pending, 'pending');
-  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-}
 
 const NARROW_QUERY = '(max-width: 639px)';
 
