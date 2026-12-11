@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import clsx from 'clsx';
 import { NavLink } from 'react-router-dom';
-import { Cable, LayoutDashboard, Network, UserSearch, Users } from 'lucide-react';
+import { Cable, ChevronDown, LayoutDashboard, Network, UserSearch, Users } from 'lucide-react';
 import AppIcon from '@/components/ui/AppIcon';
 import Wordmark from '@/components/ui/Wordmark';
 import { STATUS_DOT, useApiStatus } from './useApiStatus';
@@ -26,8 +27,28 @@ const NAV = [
   },
 ];
 
+const COLLAPSED_KEY = 'phitech-nav-collapsed';
+
+function useCollapsedGroups() {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(COLLAPSED_KEY)) ?? {};
+    } catch {
+      return {};
+    }
+  });
+  const toggle = (section) =>
+    setCollapsed((prev) => {
+      const next = { ...prev, [section]: !prev[section] };
+      localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next));
+      return next;
+    });
+  return [collapsed, toggle];
+}
+
 export default function Sidebar({ open, onClose }) {
   const status = useApiStatus();
+  const [collapsed, toggleGroup] = useCollapsedGroups();
   return (
     <>
       <div
@@ -46,15 +67,26 @@ export default function Sidebar({ open, onClose }) {
             <p className="leading-none">
               <Wordmark className="text-lg" />
             </p>
-            <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.2em] text-ink-400">UtilityNet Web</p>
+            <p className="mt-1 text-xs font-semibold">
+              <span className="text-mark-red">UtilityNet</span> <span className="text-mark-blue">Web</span>
+            </p>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+        <nav className="flex-1 space-y-3 overflow-y-auto px-3 py-5">
           {NAV.map((group) => (
             <div key={group.section}>
-              <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-400/70">{group.section}</p>
-              <ul className="space-y-0.5">
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.section)}
+                aria-expanded={!collapsed[group.section]}
+                className="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-400/70 transition hover:text-ink-300"
+              >
+                {group.section}
+                <ChevronDown className={clsx('h-3.5 w-3.5 transition-transform duration-200', collapsed[group.section] && '-rotate-90')} />
+              </button>
+              <div className={clsx('grid transition-[grid-template-rows] duration-200 ease-out', collapsed[group.section] ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]')}>
+              <ul className="space-y-0.5 overflow-hidden pt-1">
                 {group.items.map(({ to, label, icon: Icon, end }) => (
                   <li key={to}>
                     <NavLink
@@ -79,6 +111,7 @@ export default function Sidebar({ open, onClose }) {
                   </li>
                 ))}
               </ul>
+              </div>
             </div>
           ))}
         </nav>

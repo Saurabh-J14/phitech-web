@@ -1,11 +1,8 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import { useNavigate } from 'react-router-dom';
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { CheckCircle2, Clock3, Pencil, RefreshCw, Users, Zap } from 'lucide-react';
-import Card from '@/components/ui/Card';
 import StatCard from '@/components/ui/StatCard';
-import PageHeader from '@/components/ui/PageHeader';
 import Button from '@/components/ui/Button';
 import DataTable from '@/components/ui/DataTable';
 import Drawer from '@/components/ui/Drawer';
@@ -16,6 +13,7 @@ import { useSubstations } from '@/features/network/hooks/useNetwork';
 import ConsumerProfile from '@/features/consumers/components/ConsumerProfile';
 import PhaseBadge from '@/features/consumers/components/PhaseBadge';
 import { consumerFields as f, formatDate } from '@/features/consumers/consumerFields';
+import SurveyChart, { SERIES } from '../components/SurveyChart';
 import { useCompletedConsumers, usePendingConsumers, useTotalConsumers } from '../hooks/useStats';
 
 const COLUMNS = [
@@ -51,30 +49,27 @@ export default function DashboardPage() {
   const percent = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
   const loadingCounts = total.isLoading || completed.isLoading || pending.isLoading;
 
-  const chart = [
-    { name: 'Completed', value: doneCount, color: '#34d399' },
-    { name: 'Pending', value: pendingCount, color: '#fbbf24' },
-  ];
 
-  const refresh = () => [total, completed, pending].forEach((q) => q.refetch());
+  const refresh = () => [total, completed, pending, substations].forEach((q) => q.refetch());
 
   return (
-    <>
-      <PageHeader
-        title={firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
-        description={
-          loadingCounts
-            ? "Here's what's happening across the network today."
-            : `${formatNumber(pendingCount)} consumers are still pending. ${percent}% of the survey is complete.`
-        }
-        actions={
-          <Button variant="secondary" icon={RefreshCw} loading={total.isFetching || completed.isFetching || pending.isFetching} onClick={refresh}>
-            Refresh
-          </Button>
-        }
-      />
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-ink-50">{firstName ? `Welcome back, ${firstName}` : 'Welcome back'}</h1>
+          {!loadingCounts && (
+            <p className="mt-0.5 text-sm text-ink-400">
+              {formatNumber(pendingCount)} consumers are still pending. {percent}% of the survey is complete.
+            </p>
+          )}
+        </div>
+        <Button variant="secondary" icon={RefreshCw} loading={total.isFetching || completed.isFetching || pending.isFetching || substations.isFetching} onClick={refresh}>
+          Refresh
+        </Button>
+      </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid shrink-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+      <div className="grid gap-4 sm:grid-cols-2">
         <button className="text-left" onClick={() => setTab('total')}>
           <StatCard label="Total Consumers" value={totalCount} icon={Users} tone="cyan" loading={total.isLoading} hint="All registered consumers" />
         </button>
@@ -89,71 +84,54 @@ export default function DashboardPage() {
         </button>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_320px]">
-        <Card bodyClassName="p-0">
-          <div className="flex items-center gap-1 border-b border-line/[0.06] px-3 pt-3">
-            {Object.entries(tabs).map(([key, t]) => (
-              <button
-                key={key}
-                onClick={() => setTab(key)}
-                className={clsx(
-                  'relative rounded-t-lg px-4 py-2.5 text-sm transition',
-                  tab === key ? 'text-ink-50' : 'text-ink-400 hover:text-ink-100',
-                )}
-              >
-                {t.label}
-                <span className="ml-2 rounded-md bg-line/[0.06] px-1.5 py-0.5 font-mono text-[11px]">{t.query.data?.total ?? '…'}</span>
-                {tab === key && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand-400" />}
-              </button>
-            ))}
+      <section className="panel flex flex-col">
+        <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
+          <div>
+            <h2 className="text-sm font-semibold text-ink-100">Survey progress by substation</h2>
+            <p className="text-xs text-ink-400">Completed vs pending consumers</p>
           </div>
-          {active.isLoading && <Spinner label="Loading consumers…" />}
-          {active.isError && <ErrorState error={active.error} onRetry={active.refetch} />}
-          {active.isSuccess && (
-            <DataTable key={tab} rows={active.data.items} columns={COLUMNS} pageSize={10} onRowClick={setSelected} searchPlaceholder="Search number, meter, DT…" />
-          )}
-        </Card>
-
-        <Card title="Survey progress" subtitle="Completed vs pending">
-          {loadingCounts ? (
-            <Skeleton className="h-64 w-full" />
+          <div className="flex items-center gap-4 text-xs">
+            {Object.entries(SERIES).map(([key, item]) => (
+              <span key={key} className="flex items-center gap-2 text-ink-300">
+                <span className="h-0.5 w-5 rounded-full" style={{ background: `linear-gradient(90deg, ${item.from}, ${item.to})` }} /> {item.label}
+              </span>
+            ))}
+            <span className="rounded-full border border-line/[0.08] px-2.5 py-1 font-mono text-ink-100">{percent}% complete</span>
+          </div>
+        </header>
+        <div className="h-[220px] px-2 pb-2 xl:h-auto xl:min-h-[170px] xl:flex-1">
+          {completed.isLoading || pending.isLoading ? (
+            <Skeleton className="m-3 h-[150px]" />
           ) : (
-            <>
-              <div className="relative h-52">
-                <ResponsiveContainer>
-                  <PieChart>
-                    <Pie data={chart} dataKey="value" innerRadius={66} outerRadius={88} paddingAngle={3} stroke="none" startAngle={90} endAngle={-270}>
-                      {chart.map((c) => (
-                        <Cell key={c.name} fill={c.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip contentStyle={{ background: 'var(--color-ink-900)', border: '1px solid var(--color-ink-700)', borderRadius: 8 }} itemStyle={{ color: 'var(--color-ink-100)' }} />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="font-mono text-3xl text-ink-50">{percent}%</span>
-                  <span className="text-xs text-ink-400">complete</span>
-                </div>
-              </div>
-              <div className="mt-4 space-y-4">
-                {chart.map((c) => (
-                  <div key={c.name}>
-                    <div className="mb-1.5 flex items-center justify-between text-sm">
-                      <span className="flex items-center gap-2 text-ink-300">
-                        <span className="h-2 w-2 rounded-full" style={{ background: c.color }} /> {c.name}
-                      </span>
-                      <span className="font-mono text-ink-50">{formatNumber(c.value)}</span>
-                    </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-line/[0.05]">
-                      <div className="h-full rounded-full transition-all duration-700" style={{ width: `${totalCount ? (c.value / totalCount) * 100 : 0}%`, background: c.color }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
+            <SurveyChart completed={completed.data?.items} pending={pending.data?.items} />
           )}
-        </Card>
+        </div>
+      </section>
       </div>
+
+      <section className="panel flex min-h-[320px] flex-1 flex-col overflow-hidden">
+        <div className="flex shrink-0 items-center gap-1 border-b border-line/[0.06] px-3 pt-2">
+          {Object.entries(tabs).map(([key, t]) => (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              className={clsx(
+                'relative rounded-t-lg px-4 py-2.5 text-sm transition',
+                tab === key ? 'text-ink-50' : 'text-ink-400 hover:text-ink-100',
+              )}
+            >
+              {t.label}
+              <span className="ml-2 rounded-md bg-line/[0.06] px-1.5 py-0.5 font-mono text-[11px]">{t.query.data?.total ?? '…'}</span>
+              {tab === key && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand-400" />}
+            </button>
+          ))}
+        </div>
+        {active.isLoading && <Spinner label="Loading consumers…" />}
+        {active.isError && <ErrorState error={active.error} onRetry={active.refetch} />}
+        {active.isSuccess && (
+          <DataTable key={tab} fill rows={active.data.items} columns={COLUMNS} pageSize={50} onRowClick={setSelected} searchPlaceholder="Search number, meter, DT…" />
+        )}
+      </section>
 
       <Drawer
         open={!!selected}
@@ -173,6 +151,6 @@ export default function DashboardPage() {
           </>
         )}
       </Drawer>
-    </>
+    </div>
   );
 }

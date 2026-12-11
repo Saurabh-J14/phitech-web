@@ -14,7 +14,6 @@ export const authService = {
         name: data.userName ?? '',
         role: data.userRole ?? '',
         mobile: data.mobileNo != null ? String(data.mobileNo) : '',
-        image: data.user_Image ?? '',
       },
     };
   },

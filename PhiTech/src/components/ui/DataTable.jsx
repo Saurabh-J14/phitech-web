@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { humanize } from '@/utils/format';
 import { EmptyState } from './States';
 
-export default function DataTable({ rows, columns, onRowClick, pageSize = 12, searchPlaceholder = 'Search…', toolbar }) {
+export default function DataTable({ rows, columns, onRowClick, pageSize = 12, searchPlaceholder = 'Search…', toolbar, fill = false }) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
 
@@ -30,8 +30,8 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
   const visible = filtered.slice(current * pageSize, current * pageSize + pageSize);
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-3 border-b border-line/[0.06] px-5 py-3">
+    <div className={fill ? 'flex min-h-0 flex-1 flex-col' : undefined}>
+      <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line/[0.06] px-5 py-3">
         <div className="relative w-full max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <input
@@ -51,9 +51,9 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
       {visible.length === 0 ? (
         <EmptyState title="No matching records" message="Try a different search or filter." />
       ) : (
-        <div className="overflow-x-auto">
+        <div className={fill ? 'min-h-0 flex-1 overflow-auto' : 'overflow-x-auto'}>
           <table className="w-full text-left text-sm">
-            <thead>
+            <thead className={fill ? 'sticky top-0 z-10 bg-ink-900' : undefined}>
               <tr className="border-b border-line/[0.06] text-xs uppercase tracking-wider text-ink-400">
                 {cols.map((c) => (
                   <th key={c.key} className="whitespace-nowrap px-5 py-3 font-medium">
@@ -70,7 +70,7 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
                   className={`border-b border-line/[0.04] transition last:border-0 ${onRowClick ? 'cursor-pointer hover:bg-brand-500/[0.05]' : ''}`}
                 >
                   {cols.map((c) => (
-                    <td key={c.key} className="whitespace-nowrap px-5 py-3 text-ink-300">
+                    <td key={c.key} className={`whitespace-nowrap px-5 text-ink-300 ${fill ? 'py-2.5' : 'py-3'}`}>
                       {c.render ? c.render(row) : String(row?.[c.key] ?? '—')}
                     </td>
                   ))}
@@ -82,7 +82,7 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
       )}
 
       {pages > 1 && (
-        <div className="flex items-center justify-between px-5 py-3 text-xs text-ink-400">
+        <div className="flex shrink-0 items-center justify-between border-t border-line/[0.06] px-5 py-2.5 text-xs text-ink-400">
           <span>
             Page {current + 1} of {pages}
           </span>
