@@ -39,7 +39,7 @@ export default function ProfileMenu() {
     .toUpperCase();
 
   const Avatar = ({ size = 'h-9 w-9 text-xs' }) => (
-    <div className={clsx('flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500/40 to-accent-500/40 font-semibold text-white ring-1 ring-white/10', size)}>
+    <div className={clsx('flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500/40 to-accent-500/40 font-semibold text-ink-50 ring-1 ring-line/10', size)}>
       {initials}
     </div>
   );
@@ -48,13 +48,13 @@ export default function ProfileMenu() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className={clsx('flex items-center gap-3 rounded-xl py-1 pl-1 pr-2 transition hover:bg-white/[0.04]', open && 'bg-white/[0.04]')}
+        className={clsx('flex items-center gap-3 rounded-xl py-1 pl-1 pr-2 transition hover:bg-line/[0.04]', open && 'bg-line/[0.04]')}
         aria-haspopup="menu"
         aria-expanded={open}
       >
         <Avatar />
         <div className="hidden text-left sm:block">
-          <p className="text-sm font-medium leading-none text-white">{name}</p>
+          <p className="text-sm font-medium leading-none text-ink-50">{name}</p>
           <p className="mt-1 text-xs text-ink-400">{user?.role}</p>
         </div>
         <ChevronDown className={clsx('h-4 w-4 text-ink-400 transition', open && 'rotate-180')} />
@@ -62,14 +62,14 @@ export default function ProfileMenu() {
 
       {open && (
         <div role="menu" className="panel absolute right-0 top-[calc(100%+8px)] z-50 w-72 overflow-hidden bg-ink-900/95 p-0 shadow-2xl">
-          <div className="flex items-center gap-3 border-b border-white/[0.06] p-4">
+          <div className="flex items-center gap-3 border-b border-line/[0.06] p-4">
             <Avatar size="h-11 w-11 text-sm" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-white">{name}</p>
+              <p className="truncate text-sm font-semibold text-ink-50">{name}</p>
               <p className="text-xs text-ink-400">{user?.role}</p>
             </div>
           </div>
-          <dl className="space-y-2.5 border-b border-white/[0.06] p-4 text-sm">
+          <dl className="space-y-2.5 border-b border-line/[0.06] p-4 text-sm">
             <div className="flex items-center gap-2.5">
               <Hash className="h-4 w-4 text-ink-400" />
               <dt className="text-ink-400">User ID</dt>

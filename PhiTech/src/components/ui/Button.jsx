@@ -4,8 +4,8 @@ import { Loader2 } from 'lucide-react';
 const VARIANTS = {
   primary:
     'bg-gradient-to-r from-brand-500 to-accent-500 text-white shadow-lg shadow-brand-500/20 hover:brightness-110',
-  secondary: 'border border-white/[0.08] bg-ink-800 text-ink-100 hover:bg-ink-700',
-  ghost: 'text-ink-300 hover:bg-white/[0.05] hover:text-ink-100',
+  secondary: 'border border-line/[0.08] bg-ink-800 text-ink-100 hover:bg-ink-700',
+  ghost: 'text-ink-300 hover:bg-line/[0.05] hover:text-ink-100',
   danger: 'border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20',
 };
 

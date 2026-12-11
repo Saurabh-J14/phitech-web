@@ -10,15 +10,15 @@ import { useDts, useFeeders, useSubstations } from '../hooks/useNetwork';
 function FeederCard({ substation, feederId, onOpen }) {
   const dts = useDts(feederId);
   return (
-    <div className="rounded-xl border border-white/[0.06] bg-ink-850/60 p-4 transition hover:border-brand-500/30">
+    <div className="rounded-xl border border-line/[0.06] bg-ink-850/60 p-4 transition hover:border-brand-500/30">
       <div className="flex items-center gap-2">
         <GitBranch className="h-4 w-4 text-brand-400" />
-        <p className="font-mono text-sm text-white">{feederId}</p>
+        <p className="font-mono text-sm text-ink-50">{feederId}</p>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {dts.isLoading && <Skeleton className="h-5 w-24" />}
         {dts.data?.slice(0, 6).map((dt) => (
-          <span key={dt} className="inline-flex items-center gap-1 rounded-md border border-white/[0.06] bg-ink-800 px-2 py-0.5 text-[11px] text-ink-300">
+          <span key={dt} className="inline-flex items-center gap-1 rounded-md border border-line/[0.06] bg-ink-800 px-2 py-0.5 text-[11px] text-ink-300">
             <Cable className="h-3 w-3 text-ink-400" /> {dt}
           </span>
         ))}
@@ -53,7 +53,7 @@ export default function NetworkPage() {
 
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
         <Card title="Substations" subtitle={`${substations.data?.length ?? 0} total`} icon={Building2} bodyClassName="p-0">
-          <div className="border-b border-white/[0.06] p-3">
+          <div className="border-b border-line/[0.06] p-3">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
               <input className="field h-9 pl-9" placeholder="Filter substations…" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -68,7 +68,7 @@ export default function NetworkPage() {
                 onClick={() => setSelected(name)}
                 className={clsx(
                   'flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition',
-                  selected === name ? 'bg-brand-500/10 text-white ring-1 ring-brand-500/30' : 'text-ink-300 hover:bg-white/[0.04]',
+                  selected === name ? 'bg-brand-500/10 text-ink-50 ring-1 ring-brand-500/30' : 'text-ink-300 hover:bg-line/[0.04]',
                 )}
               >
                 <span className="truncate">{name}</span>

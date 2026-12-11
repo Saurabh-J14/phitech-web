@@ -14,7 +14,7 @@ export default function AppProviders({ children }) {
       <Toaster
         position="top-right"
         toastOptions={{
-          style: { background: '#121a2e', color: '#e6ebf5', border: '1px solid rgba(255,255,255,0.08)', fontSize: 14 },
+          style: { background: 'var(--color-ink-900)', color: 'var(--color-ink-100)', border: '1px solid var(--color-ink-700)', fontSize: 14 },
         }}
       />
     </QueryClientProvider>

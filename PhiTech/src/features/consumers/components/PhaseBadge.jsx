@@ -16,7 +16,7 @@ export default function PhaseBadge({ phase }) {
   if (!phase) return <span className="text-ink-400">—</span>;
   const group = phaseGroup(phase);
   return (
-    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs ${STYLES[group] ?? 'border-white/10 text-ink-300'}`}>
+    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs ${STYLES[group] ?? 'border-line/10 text-ink-300'}`}>
       {String(phase).toUpperCase()}
     </span>
   );

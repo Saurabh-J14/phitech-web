@@ -62,7 +62,7 @@ export default function DtManagementPage() {
                   key: 'name',
                   header: 'DT Name',
                   render: (name) => (
-                    <span className="inline-flex items-center gap-2 font-medium text-white">
+                    <span className="inline-flex items-center gap-2 font-medium text-ink-50">
                       <Cable className="h-4 w-4 text-brand-400" /> {name}
                     </span>
                   ),
@@ -86,7 +86,7 @@ export default function DtManagementPage() {
 
         <Card title="Add new DT" subtitle="Creates a DT on the selected feeder" icon={Plus}>
           <form onSubmit={add} className="space-y-4">
-            <div className="rounded-lg border border-white/[0.06] bg-ink-850/60 p-3 text-xs text-ink-400">
+            <div className="rounded-lg border border-line/[0.06] bg-ink-850/60 p-3 text-xs text-ink-400">
               <p>
                 Substation: <span className="text-ink-100">{net.substation || '—'}</span>
               </p>

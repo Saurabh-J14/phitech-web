@@ -31,7 +31,7 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.06] px-5 py-3">
+      <div className="flex flex-wrap items-center gap-3 border-b border-line/[0.06] px-5 py-3">
         <div className="relative w-full max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <input
@@ -54,7 +54,7 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-white/[0.06] text-xs uppercase tracking-wider text-ink-400">
+              <tr className="border-b border-line/[0.06] text-xs uppercase tracking-wider text-ink-400">
                 {cols.map((c) => (
                   <th key={c.key} className="whitespace-nowrap px-5 py-3 font-medium">
                     {c.header ?? humanize(c.key)}
@@ -67,7 +67,7 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
                 <tr
                   key={i}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
-                  className={`border-b border-white/[0.04] transition last:border-0 ${onRowClick ? 'cursor-pointer hover:bg-brand-500/[0.05]' : ''}`}
+                  className={`border-b border-line/[0.04] transition last:border-0 ${onRowClick ? 'cursor-pointer hover:bg-brand-500/[0.05]' : ''}`}
                 >
                   {cols.map((c) => (
                     <td key={c.key} className="whitespace-nowrap px-5 py-3 text-ink-300">
@@ -87,10 +87,10 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
             Page {current + 1} of {pages}
           </span>
           <div className="flex gap-1">
-            <button className="rounded-md p-1.5 hover:bg-white/[0.05] disabled:opacity-30" disabled={current === 0} onClick={() => setPage(current - 1)}>
+            <button className="rounded-md p-1.5 hover:bg-line/[0.05] disabled:opacity-30" disabled={current === 0} onClick={() => setPage(current - 1)}>
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <button className="rounded-md p-1.5 hover:bg-white/[0.05] disabled:opacity-30" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
+            <button className="rounded-md p-1.5 hover:bg-line/[0.05] disabled:opacity-30" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>

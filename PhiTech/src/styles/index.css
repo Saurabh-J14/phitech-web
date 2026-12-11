@@ -13,10 +13,52 @@
   --color-ink-400: #7c89a8;
   --color-ink-300: #a3aec7;
   --color-ink-100: #e6ebf5;
+  --color-ink-50: #ffffff;
+  --color-line: #ffffff;
 
   --color-brand-400: #22d3ee;
   --color-brand-500: #06b6d4;
   --color-accent-500: #6366f1;
+}
+
+:root {
+  color-scheme: dark;
+  --panel-shadow: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 20px 40px -24px rgb(0 0 0 / 0.6);
+  --page-glow-a: rgb(99 102 241 / 0.12);
+  --page-glow-b: rgb(6 182 212 / 0.08);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --panel-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -16px rgb(15 23 42 / 0.12);
+  --page-glow-a: rgb(99 102 241 / 0.07);
+  --page-glow-b: rgb(6 182 212 / 0.06);
+
+  --color-ink-950: #f3f6fb;
+  --color-ink-900: #ffffff;
+  --color-ink-850: #f5f7fb;
+  --color-ink-800: #eef2f8;
+  --color-ink-700: #dfe5ef;
+  --color-ink-600: #c3cddd;
+  --color-ink-400: #64748b;
+  --color-ink-300: #475569;
+  --color-ink-100: #1e293b;
+  --color-ink-50: #0b1220;
+  --color-line: #0f172a;
+
+  --color-brand-400: #0891b2;
+
+  --color-emerald-300: #047857;
+  --color-amber-300: #b45309;
+  --color-rose-300: #be123c;
+  --color-cyan-300: #0e7490;
+  --color-indigo-300: #4338ca;
+  --color-red-300: #b91c1c;
+  --color-red-200: #991b1b;
+  --color-yellow-200: #a16207;
+  --color-yellow-100: #854d0e;
+  --color-blue-300: #1d4ed8;
+  --color-blue-200: #1e40af;
 }
 
 @layer base {
@@ -28,9 +70,10 @@
   body {
     @apply bg-ink-950 font-sans text-ink-100 antialiased;
     background-image:
-      radial-gradient(900px 500px at 85% -10%, rgb(99 102 241 / 0.12), transparent 60%),
-      radial-gradient(700px 400px at -10% 110%, rgb(6 182 212 / 0.08), transparent 60%);
+      radial-gradient(900px 500px at 85% -10%, var(--page-glow-a), transparent 60%),
+      radial-gradient(700px 400px at -10% 110%, var(--page-glow-b), transparent 60%);
     background-attachment: fixed;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
   ::selection {
     @apply bg-brand-500/30;
@@ -43,19 +86,19 @@
 
 @layer components {
   .panel {
-    @apply rounded-2xl border border-white/[0.06] bg-ink-900/70 backdrop-blur-xl;
-    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 20px 40px -24px rgb(0 0 0 / 0.6);
+    @apply rounded-2xl border border-line/[0.07] bg-ink-900/80 backdrop-blur-xl;
+    box-shadow: var(--panel-shadow);
   }
   .field {
-    @apply h-10 w-full rounded-lg border border-white/[0.08] bg-ink-850 px-3 text-sm text-ink-100 outline-none transition placeholder:text-ink-400 focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50;
+    @apply h-10 w-full rounded-lg border border-line/[0.1] bg-ink-850 px-3 text-sm text-ink-100 outline-none transition placeholder:text-ink-400 focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50;
   }
   .label {
     @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-400;
   }
   .grid-bg {
     background-image:
-      linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+      linear-gradient(color-mix(in oklab, var(--color-line) 4%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--color-line) 4%, transparent) 1px, transparent 1px);
     background-size: 32px 32px;
   }
 }

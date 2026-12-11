@@ -4,7 +4,7 @@ export default function Card({ title, subtitle, icon: Icon, actions, className, 
   return (
     <section className={clsx('panel', className)}>
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-4">
+        <header className="flex items-center justify-between gap-3 border-b border-line/[0.06] px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
             {Icon && (
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-500/10 text-brand-400">
