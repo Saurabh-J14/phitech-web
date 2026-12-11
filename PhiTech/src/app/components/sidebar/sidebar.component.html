@@ -1,0 +1,49 @@
+<!-- Overlay (Mobile) -->
+<div class="overlay" [class.active]="isSidebarOpen" (click)="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<div class="sidebar" [class.active]="isSidebarOpen">
+
+  <!-- Logo -->
+  <div class="logo-area">
+    <div class="logo-wrap">
+      <div class="logo-icon">
+        <i class="fa-solid fa-bolt"></i>
+      </div>
+      <div>
+        <div class="logo-text">Phi<span>Tech</span></div>
+        <div class="logo-badge">v2.0 DASHBOARD</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-section">
+    <div class="nav-label">Management</div>
+    <ul>
+      <li
+        *ngFor="let item of navItems"
+        [class.active]="item.active"
+        (click)="setActive(item)">
+        <div class="nav-item">
+          <div class="nav-icon">
+            <i class="fa-solid" [ngClass]="item.icon"></i>
+          </div>
+          <span class="nav-text">{{ item.label }}</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Bottom User -->
+  <div class="sidebar-bottom">
+    <div class="user-mini">
+      <img src="https://i.pravatar.cc/40?img=5" alt="User" />
+      <div class="user-info">
+        <div class="user-name">Vishal</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+  </div>
+
+</div>
