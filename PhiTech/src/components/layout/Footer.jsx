@@ -15,12 +15,6 @@ export default function Footer() {
           <span className={clsx('h-2 w-2 rounded-full', STATUS_DOT[status.tone])} />
           {status.label}
         </span>
-        <a href="#" className="transition hover:text-brand-400">
-          Privacy
-        </a>
-        <a href="#" className="transition hover:text-brand-400">
-          Support
-        </a>
       </div>
     </footer>
   );

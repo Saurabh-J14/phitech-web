@@ -49,6 +49,20 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: { '@': path.resolve(import.meta.dirname, 'src') },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          // Long-lived vendor chunks: cached across app releases, loaded in parallel.
+          codeSplitting: {
+            groups: [
+              { name: 'vendor-charts', test: /node_modules[\\/](recharts|d3-[a-z-]+|victory-vendor|decimal\.js-light|@reduxjs|immer|reselect|redux|react-redux|eventemitter3|tiny-invariant|es-toolkit)[\\/]/, priority: 10 },
+              { name: 'vendor-motion', test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/, priority: 20 },
+              { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@tanstack|zustand|axios|react-hot-toast|goober|lucide-react|clsx)[\\/]/, priority: 30 },
+            ],
+          },
+        },
+      },
+    },
     server: {
       port: 5173,
       host: true,
