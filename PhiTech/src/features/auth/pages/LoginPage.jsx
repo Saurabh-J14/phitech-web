@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { Activity, Eye, EyeOff, Lock, ShieldCheck, User } from 'lucide-react';
 import AppIcon from '@/components/ui/AppIcon';
+import Wordmark from '@/components/ui/Wordmark';
 import TechLabsCredit from '@/components/ui/TechLabsCredit';
 import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
@@ -44,9 +45,7 @@ export default function LoginPage() {
 
         <div className="relative flex items-center gap-3">
           <AppIcon className="h-10 w-10" />
-          <span className="text-lg font-semibold text-ink-50">
-            Phi<span className="text-brand-400">Tech</span>
-          </span>
+          <Wordmark className="text-xl" />
         </div>
 
         <div className="relative max-w-md">
@@ -81,9 +80,7 @@ export default function LoginPage() {
         <form onSubmit={submit} className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <AppIcon className="h-10 w-10" />
-            <span className="text-2xl font-semibold text-ink-50">
-              Phi<span className="text-brand-400">Tech</span>
-            </span>
+            <Wordmark className="text-2xl" />
           </div>
           <h2 className="text-2xl font-semibold tracking-tight text-ink-50">Sign in</h2>
           <p className="mt-1 text-sm text-ink-400">Use the same user ID as the mobile app.</p>

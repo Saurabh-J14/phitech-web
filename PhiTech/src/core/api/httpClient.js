@@ -37,6 +37,8 @@ http.interceptors.response.use(
       data?.title ||
       (status === 401 && 'Session expired. Please sign in again.') ||
       (status === 500 && 'There is a technical issue on the server (500).') ||
+      (status === 502 && 'The API server returned 502 Bad Gateway. Please try again in a moment.') ||
+      (status === 504 && 'The API server took too long to respond (504).') ||
       (status ? `Request failed (${status})` : 'Cannot reach the server. Check your connection.');
 
     const wrapped = new Error(message);
