@@ -1,176 +1,161 @@
 # ⚡ PhiTech Web Dashboard
 
-> Enterprise web console for PhiTech utility operations: consumer, meter, substation and distribution-transformer (DT) management. It is the web version of the PhiTech mobile app and uses the same backend APIs.
+> Web console for PhiTech utility operations: consumer, meter, substation, feeder and distribution-transformer (DT) management. It is the web version of the PhiTech Android app (Consumer_Details) and uses **the same backend APIs**.
 
-![Angular](https://img.shields.io/badge/Angular-17-DD0031?logo=angular)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript)
-![RxJS](https://img.shields.io/badge/RxJS-7.8-B7178C?logo=reactivex)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![IDE](https://img.shields.io/badge/IDE-Visual%20Studio%202026-5C2D91?logo=visualstudio)
-![License](https://img.shields.io/badge/license-Proprietary-lightgrey)
 
 ---
 
-## 📌 Overview
-
-The PhiTech mobile app is used in the field to view and update consumer and network data. **PhiTech Web Dashboard** brings the same workflows to the desktop browser with:
-
-- a modern, responsive admin layout (sidebar, top bar, KPI cards, data tables, charts)
-- **the same REST APIs as the mobile app**, so there is one backend and one source of truth
-- a feature-based, layered architecture that a team can grow screen by screen
-
 ## ✨ Features
 
-| Module | Description | Status |
+| Module | What it does | APIs |
 |---|---|---|
-| 🔐 Authentication | Login, token handling, route guards, auto logout | Planned |
-| 📊 Dashboard | KPIs (consumers, active meters, DT substations, pending updates), recent activity | In progress |
-| 👤 Consumer Details | Search a consumer, view profile, meter, DT and substation mapping | Planned |
-| 🔌 Consumer ↔ Meter | View and update consumer–meter mapping | Planned |
-| 🏭 Substation ↔ DT | View and update substation–DT mapping | Planned |
-| 🔗 Consumer ↔ DT | View and update consumer–DT mapping | Planned |
-| 📁 Reports | Filter, sort, paginate and export (Excel/PDF) | Planned |
+| 🔐 **Login** | Sign in with the mobile app's user ID and password; session kept across refresh | `Login` |
+| 📊 **Dashboard** | Total / Completed / Pending counts, survey progress chart, consumer lists with full record and meter photo | `TotalConsumer`, `GetCompletedCount`, `PendingTotalConsumer`, `GetAllSubstation` |
+| 👥 **Consumer List** | Substation → Feeder → DT picker, consumers on a feeder | `GetFeederIDBySubstationName`, `GetDTCNAMEByFeederID`, `GetConsumerListByFeederID` |
+| 🔎 **Consumer Details** | Look up by consumer number, view profile, **update** meter, phase, voltage, load, mobile, DT mapping, GPS location and photo | `GetConsumerDataByConsumerNumber`, `EditConsumerDetails` |
+| 🏭 **Substation & Feeder** | Browse the network hierarchy with DTs per feeder | `GetAllSubstation`, `GetFeederIDBySubstationName`, `GetDTCNAMEByFeederID` |
+| 🔌 **DT Management** | Add and delete DTs on a feeder | `CreateNewDT`, `DeleteDTCNAME` |
 
 ## 🏗️ Architecture
 
-The app follows a **Core / Shared / Features** structure with a clear flow between layers:
+Each layer only talks to the one below it:
 
 ```
-UI Component  →  Facade (state)  →  API Service  →  HttpClient + Interceptors  →  Backend REST API
-     ▲                                                                                   │
-     └──────────────────────── typed Models / DTOs ◄─────────────────────────────────────┘
+Page (features/*/pages)
+  └─► Hook (features/*/hooks)          React Query: caching, loading, errors, refetch
+        └─► Service (services/*)        one function per endpoint
+              └─► httpClient (core/api) axios: Bearer token, unwraps { resCode, resData, resMessage }, 401 → logout
+                    └─► Backend REST API (same as the Android app)
 ```
 
-| Layer | Responsibility |
-|---|---|
-| **Pages / Components** | Presentation only. No direct HTTP calls. |
-| **Facades** | Screen state (loading, data, errors) exposed as Observables/Signals |
-| **API Services** | One service per backend resource; wraps endpoints from `api-endpoints.ts` |
-| **Models** | TypeScript interfaces for every request and response (shared with mobile contracts) |
-| **Core** | Singletons: interceptors (auth token, errors, loader), guards, config |
-| **Shared** | Reusable UI: tables, cards, dialogs, pipes, directives |
+| Layer | Folder | Android equivalent |
+|---|---|---|
+| Endpoints | `src/core/api/endpoints.js` | `ApiInterface.kt` |
+| Request bodies | `src/core/api/requestBodies.js` | `data/body/*.kt` |
+| HTTP client | `src/core/api/httpClient.js` | `RetrofitClient.kt` |
+| Services | `src/services/*.js` | `data/repository/*.kt` |
+| Hooks (state) | `src/features/*/hooks/*.js` | `ui/viewModel/*.kt` |
+| Pages / components | `src/features/*/pages`, `components` | Activities / Fragments / layouts |
+| Session | `src/core/auth/authStore.js` | `PrefManager.kt` |
 
 ### Folder structure
 
 ```
-phitech-web/                       # repository root
+phitech-web/
 ├── README.md
-└── PhiTech/                       # Angular app (target structure)
-├── src/
-│   ├── app/
-│   │   ├── core/                  # Loaded once
-│   │   │   ├── interceptors/      # auth.interceptor.ts, error.interceptor.ts, loader.interceptor.ts
-│   │   │   ├── guards/            # auth.guard.ts
-│   │   │   ├── services/          # auth.service.ts, storage.service.ts, toast.service.ts
-│   │   │   └── constants/         # api-endpoints.ts (all mobile app API URLs in one place)
-│   │   ├── shared/                # Reusable UI
-│   │   │   ├── components/        # data-table, stat-card, page-header, confirm-dialog
-│   │   │   ├── pipes/
-│   │   │   └── directives/
-│   │   ├── layout/                # shell: sidebar, navbar, footer
-│   │   ├── features/              # One folder per business module
-│   │   │   ├── auth/
-│   │   │   ├── dashboard/
-│   │   │   ├── consumer-details/
-│   │   │   │   ├── models/        # consumer.model.ts
-│   │   │   │   ├── services/      # consumer-api.service.ts
-│   │   │   │   ├── state/         # consumer.facade.ts
-│   │   │   │   └── pages/         # consumer-list, consumer-detail
-│   │   │   ├── consumer-meter/
-│   │   │   ├── substation-dt/
-│   │   │   └── consumer-dt/
-│   │   ├── app.routes.ts          # Lazy-loaded feature routes
-│   │   └── app.config.ts
-│   ├── environments/              # environment.ts / environment.prod.ts (API base URL)
-│   ├── assets/
-│   └── styles/                    # theme, variables, design tokens
-├── angular.json
-├── package.json
-└── README.md
+└── PhiTech/                          # React app
+    ├── index.html
+    ├── vite.config.js                # dev proxy for /api and /images
+    ├── jsconfig.json                 # "@/..." import alias
+    ├── .env.example                  # copy to .env
+    └── src/
+        ├── main.jsx                  # entry point
+        ├── app/                      # router.jsx, providers.jsx
+        ├── config/                   # env.js
+        ├── core/
+        │   ├── api/                  # endpoints, requestBodies, httpClient, normalize
+        │   └── auth/                 # authStore (zustand), ProtectedRoute
+        ├── services/                 # authService, networkService, consumerService, statsService
+        ├── components/
+        │   ├── layout/               # AppLayout, Sidebar, Topbar
+        │   └── ui/                   # Button, Card, DataTable, Drawer, Select, StatCard, States…
+        ├── features/
+        │   ├── auth/                 # LoginPage
+        │   ├── dashboard/            # DashboardPage, useStats
+        │   ├── consumers/            # List & Details pages, ConsumerProfile, ConsumerUpdateForm
+        │   └── network/              # NetworkPage, DtManagementPage, NetworkPicker
+        ├── styles/                   # Tailwind theme
+        └── utils/
 ```
 
-## 🔌 API Integration
+## 🔌 API Reference
 
-All endpoints are the **same ones the mobile app uses**. They are listed in `src/app/core/constants/api-endpoints.ts`. The base URL comes from `src/environments/`.
+Base URL: the same server as `RetrofitClient.BASE_URL` in the Android app. Every call sends `Authorization: Bearer <token>`.
+Every response has the shape `{ resCode, resData, resMessage }`.
 
-| Module | Method | Endpoint | Purpose |
-|---|---|---|---|
-| Auth | `POST` | `/api/...` | Login |
-| Consumer | `GET` | `/api/...` | Consumer details |
-| Consumer–Meter | `GET` / `POST` | `/api/...` | Get / update mapping |
-| Substation–DT | `GET` / `POST` | `/api/...` | Get / update mapping |
-| Consumer–DT | `GET` / `POST` | `/api/...` | Get / update mapping |
-
-> Fill in this table from the mobile app's API layer as each module is built.
+| Method | Endpoint | Body / Query |
+|---|---|---|
+| `POST` | `/api/Consumer/Login` | `{ userID: number, password }` → `resData.token` |
+| `GET` | `/api/Consumer/GetAllSubstation` | → `string[]` |
+| `POST` | `/api/Consumer/GetFeederIDBySubstationName` | `{ SubstationName }` → `string[]` |
+| `POST` | `/api/Consumer/GetDTCNAMEByFeederID` | `{ FeederID }` → `string[]` |
+| `POST` | `/api/Consumer/CreateNewDT` | `{ DTC_Name, feederID, feeder_Name, substation_Name }` |
+| `DELETE` | `/api/Consumer/DeleteDTCNAME` | `?DTCNAME=` |
+| `POST` | `/api/Consumer/GetConsumerListByFeederID` | `{ feederId }` → `string[]` (consumer numbers) |
+| `POST` | `/api/Consumer/GetConsumerDataByConsumerNumber` | `{ Consumer_Number, DTC_NAME }` |
+| `PUT` | `/api/Consumer/EditConsumerDetails` | `?ConsumerNumber=` + multipart: `MeterNumber, FeederId, Feeder_Name, Substation_Name, PhaseDesignation, Voltage, DTCName, DTCCode, Latitude, Longitude, Location, UserID, SanctionedLoad, MobileNo, CreatedOn, Image` |
+| `GET` | `/api/Consumer/TotalConsumer` | → `{ data[], totalCount }` |
+| `GET` | `/api/Consumer/GetCompletedCount` | → `{ data[], totalCount }` |
+| `GET` | `/api/Consumer/PendingTotalConsumer` | → `{ data[], totalCount }` |
 
 ## 🛠️ Tech Stack
 
-- **Framework:** Angular 17 (standalone components, lazy routes)
-- **Language:** TypeScript 5
-- **State and async:** RxJS / Angular Signals
-- **Styling:** SCSS with design tokens, Font Awesome icons
-- **HTTP:** Angular `HttpClient` with interceptors
-- **IDE:** Visual Studio 2026 (`.esproj` JavaScript/TypeScript project) or VS Code
-- **Version control:** Git + GitHub
+- **React 19** with plain **JavaScript** (JSX), built with **Vite**
+- **React Router 7**: routes, protected routes, lazy-loaded pages
+- **TanStack React Query**: server state, caching, auto-refresh
+- **Axios**: HTTP client with interceptors
+- **Zustand**: auth session store
+- **Tailwind CSS 4**: dark theme with design tokens
+- **lucide-react** icons, **Recharts** charts, **react-hot-toast** notifications
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 - Node.js 20 LTS or later
-- Angular CLI 17: `npm install -g @angular/cli@17`
-- Visual Studio 2026 with the **Node.js / JavaScript and TypeScript** workload
+- Visual Studio 2026 (or VS Code)
+- Network access to the API server (same as the mobile app)
 
 ### Setup
 ```bash
 git clone https://github.com/Saurabh-J14/phitech-web.git
 cd phitech-web/PhiTech
 npm install
-```
-
-Set the API base URL in `PhiTech/src/environments/environment.ts`:
-```ts
-export const environment = {
-  production: false,
-  apiBaseUrl: 'https://<your-api-host>/api'
-};
+cp .env.example .env      # then set VITE_API_PROXY_TARGET to the API server
 ```
 
 ### Run
 ```bash
-npm start          # http://localhost:4200
-npm run build      # production build in /dist
+npm run dev       # http://localhost:5173
+npm run build     # production build in PhiTech/dist
+npm run preview   # serve the production build
 ```
 
+In development, Vite forwards `/api` and `/images` to `VITE_API_PROXY_TARGET`, so the browser has no CORS problems.
+For production, either host the app behind the same domain as the API (recommended), or set `VITE_API_BASE_URL` and enable CORS on the API.
+
 ### Open in Visual Studio 2026
-1. **File → Open → Project/Solution** and pick the `.esproj` file, or use **File → Open → Folder**.
-2. Press **F5** to run with debugging.
-3. Use **Git → Git Changes** to commit, pull and push, and **Git → Manage Branches** for branches.
+1. **File → Open → Folder…** and select `phitech-web`.
+2. Open a terminal (**View → Terminal**) in `PhiTech` and run `npm install`, then `npm run dev`.
+3. **Git → Git Changes** to commit, pull and push. **Git → Manage Branches** for branches.
 
 ## 🌿 Git Workflow
 
 | Branch | Purpose |
 |---|---|
-| `main` | Production-ready code |
-| `develop` | Integration branch |
-| `feature/<module>` | One branch per feature, e.g. `feature/consumer-details` |
-| `fix/<issue>` | Bug fixes |
+| `main` | Stable code |
+| `saurabh` | Active development |
+| `feature/<module>` | Optional per-feature branches |
 
-**Commit convention** ([Conventional Commits](https://www.conventionalcommits.org/)):
+Commit convention ([Conventional Commits](https://www.conventionalcommits.org/)):
 ```
-feat(consumer): add consumer details page
-fix(auth): handle expired token
-refactor(core): move endpoints to constants
+feat(consumer): add consumer update form
+fix(api): handle resCode errors
 ```
 
 ## 🗺️ Roadmap
 
-- [x] Project shell: sidebar, navbar, dashboard layout
-- [ ] Core layer: environments, interceptors, auth guard
-- [ ] Login with the mobile app's auth API
-- [ ] Consumer Details module
-- [ ] Consumer–Meter, Substation–DT and Consumer–DT modules
-- [ ] Reports and export
-- [ ] Dark / light theme
-- [ ] Unit tests and CI pipeline
+- [x] React project with layered architecture
+- [x] API layer matching the Android app
+- [x] Login, Dashboard, Consumer List, Consumer Details + Update, Network, DT Management
+- [ ] Map view of surveyed consumers
+- [ ] Export lists to Excel / PDF
+- [ ] Role-based access
+- [ ] Unit tests and CI
 
 ## 📄 License
 

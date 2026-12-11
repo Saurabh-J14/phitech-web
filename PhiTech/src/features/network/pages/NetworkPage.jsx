@@ -1,0 +1,98 @@
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import clsx from 'clsx';
+import { Building2, Cable, ChevronRight, GitBranch, Search, Users } from 'lucide-react';
+import Card from '@/components/ui/Card';
+import PageHeader from '@/components/ui/PageHeader';
+import { EmptyState, ErrorState, Skeleton, Spinner } from '@/components/ui/States';
+import { useDts, useFeeders, useSubstations } from '../hooks/useNetwork';
+
+function FeederCard({ substation, feederId, onOpen }) {
+  const dts = useDts(feederId);
+  return (
+    <div className="rounded-xl border border-white/[0.06] bg-ink-850/60 p-4 transition hover:border-brand-500/30">
+      <div className="flex items-center gap-2">
+        <GitBranch className="h-4 w-4 text-brand-400" />
+        <p className="font-mono text-sm text-white">{feederId}</p>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {dts.isLoading && <Skeleton className="h-5 w-24" />}
+        {dts.data?.slice(0, 6).map((dt) => (
+          <span key={dt} className="inline-flex items-center gap-1 rounded-md border border-white/[0.06] bg-ink-800 px-2 py-0.5 text-[11px] text-ink-300">
+            <Cable className="h-3 w-3 text-ink-400" /> {dt}
+          </span>
+        ))}
+        {dts.data?.length > 6 && <span className="text-[11px] text-ink-400">+{dts.data.length - 6} more</span>}
+        {dts.isSuccess && dts.data.length === 0 && <span className="text-xs text-ink-400">No DTs yet</span>}
+      </div>
+      <button
+        onClick={() => onOpen({ substation, feederId })}
+        className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-ink-300 hover:text-brand-400"
+      >
+        <Users className="h-3.5 w-3.5" /> View consumers
+      </button>
+    </div>
+  );
+}
+
+export default function NetworkPage() {
+  const navigate = useNavigate();
+  const substations = useSubstations();
+  const [selected, setSelected] = useState('');
+  const [query, setQuery] = useState('');
+  const feeders = useFeeders(selected);
+
+  const list = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (substations.data ?? []).filter((n) => n.toLowerCase().includes(q));
+  }, [substations.data, query]);
+
+  return (
+    <>
+      <PageHeader eyebrow="Network" title="Substations & Feeders" description="Browse the network: substation → feeder → distribution transformer." />
+
+      <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
+        <Card title="Substations" subtitle={`${substations.data?.length ?? 0} total`} icon={Building2} bodyClassName="p-0">
+          <div className="border-b border-white/[0.06] p-3">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <input className="field h-9 pl-9" placeholder="Filter substations…" value={query} onChange={(e) => setQuery(e.target.value)} />
+            </div>
+          </div>
+          <div className="max-h-[560px] overflow-y-auto p-2">
+            {substations.isLoading && Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="my-2 h-9 w-full" />)}
+            {substations.isError && <ErrorState error={substations.error} onRetry={substations.refetch} />}
+            {list.map((name) => (
+              <button
+                key={name}
+                onClick={() => setSelected(name)}
+                className={clsx(
+                  'flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition',
+                  selected === name ? 'bg-brand-500/10 text-white ring-1 ring-brand-500/30' : 'text-ink-300 hover:bg-white/[0.04]',
+                )}
+              >
+                <span className="truncate">{name}</span>
+                <ChevronRight className={clsx('h-4 w-4', selected === name ? 'text-brand-400' : 'text-ink-600')} />
+              </button>
+            ))}
+            {substations.isSuccess && list.length === 0 && <EmptyState title="No substations found" />}
+          </div>
+        </Card>
+
+        <Card title={selected || 'Feeders'} subtitle={selected ? `${feeders.data?.length ?? 0} feeders` : 'Select a substation'} icon={GitBranch}>
+          {!selected && <EmptyState icon={GitBranch} title="No substation selected" message="Choose a substation on the left to load its feeders and DTs." />}
+          {selected && feeders.isLoading && <Spinner label="Loading feeders…" />}
+          {selected && feeders.isError && <ErrorState error={feeders.error} onRetry={feeders.refetch} />}
+          {selected && feeders.isSuccess && feeders.data.length === 0 && <EmptyState title="No feeders on this substation" />}
+          {selected && feeders.isSuccess && feeders.data.length > 0 && (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {feeders.data.map((f) => (
+                <FeederCard key={f} substation={selected} feederId={f} onOpen={(state) => navigate('/consumers', { state })} />
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+    </>
+  );
+}
