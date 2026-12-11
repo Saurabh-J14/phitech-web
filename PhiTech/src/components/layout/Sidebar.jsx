@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import { NavLink } from 'react-router-dom';
 import { Cable, LayoutDashboard, Network, UserSearch, Users } from 'lucide-react';
 import AppIcon from '@/components/ui/AppIcon';
+import Wordmark from '@/components/ui/Wordmark';
 import { STATUS_DOT, useApiStatus } from './useApiStatus';
 
 const NAV = [
@@ -42,8 +43,8 @@ export default function Sidebar({ open, onClose }) {
         <div className="flex h-16 items-center gap-3 border-b border-line/[0.06] px-5">
           <AppIcon />
           <div>
-            <p className="text-base font-semibold leading-none tracking-tight text-ink-50">
-              Phi<span className="text-brand-400">Tech</span>
+            <p className="leading-none">
+              <Wordmark className="text-lg" />
             </p>
             <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.2em] text-ink-400">UtilityNet Web</p>
           </div>
