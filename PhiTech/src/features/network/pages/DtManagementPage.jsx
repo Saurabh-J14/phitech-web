@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Cable, Plus, Trash2 } from 'lucide-react';
+import { Cable, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import PageHeader from '@/components/ui/PageHeader';
 import DataTable from '@/components/ui/DataTable';
+import HoldToDelete from '@/components/rare/HoldToDelete';
 import { EmptyState, ErrorState, Spinner } from '@/components/ui/States';
 import NetworkPicker from '../components/NetworkPicker';
 import { useCreateDt, useDeleteDt, useDts } from '../hooks/useNetwork';
@@ -33,7 +34,6 @@ export default function DtManagementPage() {
   };
 
   const remove = (name) => {
-    if (!window.confirm(`Delete DT "${name}"? This cannot be undone.`)) return;
     deleteDt.mutate(name, {
       onSuccess: (message) => toast.success(message || `DT "${name}" deleted`),
       onError: (err) => toast.error(err.message),
@@ -72,10 +72,15 @@ export default function DtManagementPage() {
                   key: 'actions',
                   header: '',
                   render: (name) => (
-                    <div className="text-right">
-                      <Button variant="danger" size="sm" icon={Trash2} onClick={() => remove(name)} loading={deleteDt.isPending && deleteDt.variables === name}>
-                        Delete
-                      </Button>
+                    <div className="flex justify-end">
+                      <HoldToDelete
+                        label="Hold to delete"
+                        holdingLabel="Keep holding..."
+                        confirmedLabel="Deleting..."
+                        autoResetMs={2500}
+                        disabled={deleteDt.isPending}
+                        onConfirm={() => remove(name)}
+                      />
                     </div>
                   ),
                 },
