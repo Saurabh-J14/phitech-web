@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { ChevronDown, Hash, LogOut, Phone, UserRound } from 'lucide-react';
 import { useAuthStore } from '@/core/auth/authStore';
+import { roleName } from '@/core/auth/roles';
 
 export default function ProfileMenu() {
   const navigate = useNavigate();
@@ -55,7 +56,7 @@ export default function ProfileMenu() {
         <Avatar />
         <div className="hidden text-left sm:block">
           <p className="text-sm font-medium leading-none text-ink-50">{name}</p>
-          <p className="mt-1 text-xs text-ink-400">{user?.role}</p>
+          <p className="mt-1 text-xs text-ink-400">{roleName(user?.role)}</p>
         </div>
         <ChevronDown className={clsx('h-4 w-4 text-ink-400 transition', open && 'rotate-180')} />
       </button>
@@ -66,7 +67,7 @@ export default function ProfileMenu() {
             <Avatar size="h-11 w-11 text-sm" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink-50">{name}</p>
-              <p className="text-xs text-ink-400">{user?.role}</p>
+              <p className="text-xs text-ink-400">{roleName(user?.role)}</p>
             </div>
           </div>
           <dl className="space-y-2.5 border-b border-line/[0.06] p-4 text-sm">
@@ -83,7 +84,7 @@ export default function ProfileMenu() {
             <div className="flex items-center gap-2.5">
               <UserRound className="h-4 w-4 text-ink-400" />
               <dt className="text-ink-400">Role</dt>
-              <dd className="ml-auto text-ink-100">{user?.role || '—'}</dd>
+              <dd className="ml-auto text-ink-100">{roleName(user?.role) || '—'}</dd>
             </div>
           </dl>
           <div className="p-2">
