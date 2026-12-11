@@ -28,14 +28,9 @@ const COLUMNS = [
   { key: 'date', header: 'Updated', render: (r) => <span className="text-xs">{formatDate(f.createdOn(r))}</span> },
 ];
 
-const greeting = () => {
-  const h = new Date().getHours();
-  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-};
-
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const firstName = (useAuthStore((s) => s.user?.name) ?? 'there').split(/\s+/)[0];
+  const firstName = (useAuthStore((s) => s.user?.name) ?? '').split(/\s+/)[0];
   const total = useTotalConsumers();
   const completed = useCompletedConsumers();
   const pending = usePendingConsumers();
@@ -66,8 +61,7 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        eyebrow={`${greeting()} · ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`}
-        title={`Welcome back, ${firstName}`}
+        title={firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
         description={
           loadingCounts
             ? "Here's what's happening across the network today."
