@@ -30,19 +30,30 @@ export default function ProfileMenu() {
     navigate('/login', { replace: true });
   };
 
-  const name = user?.name ?? 'User';
+  const name = user?.name || '';
   const initials = name
     .split(/\s+/)
+    .filter(Boolean)
     .map((p) => p[0])
     .join('')
     .slice(0, 2)
     .toUpperCase();
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = user?.image && !imageFailed;
 
-  const Avatar = ({ size = 'h-9 w-9 text-xs' }) => (
-    <div className={clsx('flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500/40 to-accent-500/40 font-semibold text-ink-50 ring-1 ring-line/10', size)}>
-      {initials}
-    </div>
-  );
+  const Avatar = ({ size = 'h-9 w-9 text-xs' }) =>
+    showImage ? (
+      <img
+        src={user.image}
+        alt={name}
+        onError={() => setImageFailed(true)}
+        className={clsx('shrink-0 rounded-full object-cover ring-1 ring-line/10', size)}
+      />
+    ) : (
+      <div className={clsx('flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500/40 to-accent-500/40 font-semibold text-ink-50 ring-1 ring-line/10', size)}>
+        {initials || <UserRound className="h-1/2 w-1/2" />}
+      </div>
+    );
 
   return (
     <div className="relative" ref={ref}>
@@ -73,7 +84,7 @@ export default function ProfileMenu() {
             <div className="flex items-center gap-2.5">
               <Hash className="h-4 w-4 text-ink-400" />
               <dt className="text-ink-400">User ID</dt>
-              <dd className="ml-auto font-mono text-ink-100">{user?.id ?? '—'}</dd>
+              <dd className="ml-auto font-mono text-ink-100">{user?.id || '—'}</dd>
             </div>
             <div className="flex items-center gap-2.5">
               <Phone className="h-4 w-4 text-ink-400" />
@@ -83,7 +94,7 @@ export default function ProfileMenu() {
             <div className="flex items-center gap-2.5">
               <UserRound className="h-4 w-4 text-ink-400" />
               <dt className="text-ink-400">Role</dt>
-              <dd className="ml-auto text-ink-100">{user?.role ?? '—'}</dd>
+              <dd className="ml-auto text-ink-100">{user?.role || '—'}</dd>
             </div>
           </dl>
           <div className="p-2">

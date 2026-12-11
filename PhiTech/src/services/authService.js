@@ -10,10 +10,11 @@ export const authService = {
       token: data.token,
       message,
       user: {
-        id: String(data.userId ?? credentials.userId),
-        name: data.userName ?? `User ${credentials.userId}`,
-        mobile: data.mobileNo ? String(data.mobileNo) : '',
-        role: 'Field Officer',
+        id: data.userId != null ? String(data.userId) : '',
+        name: data.userName ?? '',
+        role: data.userRole ?? '',
+        mobile: data.mobileNo != null ? String(data.mobileNo) : '',
+        image: data.user_Image ?? '',
       },
     };
   },
