@@ -10,13 +10,13 @@ export function Spinner({ label = 'Loading…' }) {
 }
 
 export function Skeleton({ className = 'h-4 w-full' }) {
-  return <div className={`animate-pulse rounded-md bg-white/[0.05] ${className}`} />;
+  return <div className={`animate-pulse rounded-md bg-line/[0.05] ${className}`} />;
 }
 
 export function EmptyState({ icon: Icon = Inbox, title = 'Nothing here yet', message }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/[0.06] bg-ink-850 text-ink-400">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-line/[0.06] bg-ink-850 text-ink-400">
         <Icon className="h-5 w-5" />
       </div>
       <p className="text-sm font-medium text-ink-100">{title}</p>

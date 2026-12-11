@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { NavLink } from 'react-router-dom';
-import { Cable, LayoutDashboard, Network, UserSearch, Users, Zap } from 'lucide-react';
+import { Cable, LayoutDashboard, Network, UserSearch, Users } from 'lucide-react';
+import AppIcon from '@/components/ui/AppIcon';
 import { STATUS_DOT, useApiStatus } from './useApiStatus';
 
 const NAV = [
@@ -34,16 +35,14 @@ export default function Sidebar({ open, onClose }) {
       />
       <aside
         className={clsx(
-          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-white/[0.06] bg-ink-900/95 backdrop-blur-xl transition-transform lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line/[0.06] bg-ink-900/95 backdrop-blur-xl transition-transform lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex h-16 items-center gap-3 border-b border-white/[0.06] px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-accent-500 shadow-lg shadow-brand-500/30">
-            <Zap className="h-5 w-5 text-white" fill="currentColor" />
-          </div>
+        <div className="flex h-16 items-center gap-3 border-b border-line/[0.06] px-5">
+          <AppIcon />
           <div>
-            <p className="text-base font-semibold leading-none tracking-tight text-white">
+            <p className="text-base font-semibold leading-none tracking-tight text-ink-50">
               Phi<span className="text-brand-400">Tech</span>
             </p>
             <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.2em] text-ink-400">UtilityNet Web</p>
@@ -64,7 +63,7 @@ export default function Sidebar({ open, onClose }) {
                       className={({ isActive }) =>
                         clsx(
                           'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition',
-                          isActive ? 'bg-brand-500/10 text-white' : 'text-ink-300 hover:bg-white/[0.04] hover:text-white',
+                          isActive ? 'bg-brand-500/10 text-ink-50' : 'text-ink-300 hover:bg-line/[0.04] hover:text-ink-50',
                         )
                       }
                     >
@@ -83,7 +82,7 @@ export default function Sidebar({ open, onClose }) {
           ))}
         </nav>
 
-        <div className="m-3 rounded-xl border border-white/[0.06] bg-ink-850/80 p-3">
+        <div className="m-3 rounded-xl border border-line/[0.06] bg-ink-850/80 p-3">
           <div className="flex items-center gap-2 text-xs text-ink-300">
             <span className="relative flex h-2 w-2">
               <span className={clsx('absolute inline-flex h-full w-full animate-ping rounded-full opacity-60', STATUS_DOT[status.tone])} />

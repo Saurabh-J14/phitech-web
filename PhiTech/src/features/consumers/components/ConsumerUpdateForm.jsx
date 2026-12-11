@@ -133,7 +133,7 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
               <input type="radio" name="phase" value={p} checked={form.PhaseDesignation === p} onChange={set('PhaseDesignation')} className="peer sr-only" />
               <span
                 className={clsx(
-                  'inline-flex h-9 min-w-12 items-center justify-center rounded-lg border border-white/[0.08] bg-ink-850 px-3 font-mono text-sm text-ink-300 transition hover:border-white/20',
+                  'inline-flex h-9 min-w-12 items-center justify-center rounded-lg border border-line/[0.08] bg-ink-850 px-3 font-mono text-sm text-ink-300 transition hover:border-line/20',
                   PHASE_COLORS[phaseGroup(p)],
                 )}
               >
@@ -161,14 +161,14 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
       <section>
         <p className="label">Meter photo</p>
         {preview ? (
-          <div className="relative overflow-hidden rounded-xl border border-white/[0.08]">
+          <div className="relative overflow-hidden rounded-xl border border-line/[0.08]">
             <img src={preview} alt="Selected" className="max-h-64 w-full bg-ink-950 object-contain" />
             <button type="button" onClick={() => setImage(null)} className="absolute right-2 top-2 rounded-lg bg-black/60 p-1.5 text-white hover:bg-black/80" aria-label="Remove photo">
               <X className="h-4 w-4" />
             </button>
           </div>
         ) : (
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/10 bg-ink-850/50 px-4 py-8 text-center transition hover:border-brand-500/40 hover:bg-brand-500/[0.03]">
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line/10 bg-ink-850/50 px-4 py-8 text-center transition hover:border-brand-500/40 hover:bg-brand-500/[0.03]">
             <Camera className="h-6 w-6 text-ink-400" />
             <span className="text-sm text-ink-300">Click to upload a photo</span>
             <span className="text-xs text-ink-400">JPG or PNG</span>
@@ -177,7 +177,7 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
         )}
       </section>
 
-      <div className="flex justify-end gap-2 border-t border-white/[0.06] pt-5">
+      <div className="flex justify-end gap-2 border-t border-line/[0.06] pt-5">
         {onDone && (
           <Button type="button" variant="secondary" onClick={onDone}>
             Cancel

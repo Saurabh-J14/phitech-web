@@ -19,12 +19,12 @@ export default function StatCard({ label, value, hint, icon: Icon, tone = 'cyan'
           {loading ? (
             <Skeleton className="mt-3 h-8 w-24" />
           ) : (
-            <p className="mt-2 font-mono text-3xl font-medium tracking-tight text-white">{formatNumber(value)}</p>
+            <p className="mt-2 font-mono text-3xl font-medium tracking-tight text-ink-50">{formatNumber(value)}</p>
           )}
           {hint && <p className="mt-1.5 text-xs text-ink-400">{hint}</p>}
         </div>
         {Icon && (
-          <div className={clsx('flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.06] bg-ink-850', TONES[tone].split(' ')[1])}>
+          <div className={clsx('flex h-10 w-10 items-center justify-center rounded-xl border border-line/[0.06] bg-ink-850', TONES[tone].split(' ')[1])}>
             <Icon className="h-5 w-5" />
           </div>
         )}

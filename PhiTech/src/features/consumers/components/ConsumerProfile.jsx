@@ -14,7 +14,7 @@ function Field({ label, children, mono }) {
 
 function Section({ icon: Icon, title, children }) {
   return (
-    <div className="rounded-xl border border-white/[0.06] bg-ink-850/50 p-4">
+    <div className="rounded-xl border border-line/[0.06] bg-ink-850/50 p-4">
       <p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-300">
         <Icon className="h-3.5 w-3.5 text-brand-400" /> {title}
       </p>
@@ -35,7 +35,7 @@ export default function ConsumerProfile({ consumer }) {
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-400">Consumer Number</p>
-            <p className="mt-1 font-mono text-2xl text-white">{f.number(consumer)}</p>
+            <p className="mt-1 font-mono text-2xl text-ink-50">{f.number(consumer)}</p>
             <p className="mt-1 text-xs text-ink-400">Last updated {formatDate(f.createdOn(consumer))}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -100,7 +100,7 @@ export default function ConsumerProfile({ consumer }) {
             <Zap className="h-3.5 w-3.5 text-brand-400" /> Meter photo
           </p>
           <a href={image} target="_blank" rel="noreferrer">
-            <img src={image} alt="Meter" className="max-h-80 w-full rounded-lg border border-white/[0.06] object-contain bg-ink-950" />
+            <img src={image} alt="Meter" className="max-h-80 w-full rounded-lg border border-line/[0.06] object-contain bg-ink-950" />
           </a>
         </div>
       )}

@@ -67,7 +67,7 @@ export default function DashboardPage() {
     <>
       <PageHeader
         eyebrow={`${greeting()} · ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`}
-        title={`Welcome back, ${firstName} 👋`}
+        title={`Welcome back, ${firstName}`}
         description={
           loadingCounts
             ? "Here's what's happening across the network today."
@@ -97,18 +97,18 @@ export default function DashboardPage() {
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_320px]">
         <Card bodyClassName="p-0">
-          <div className="flex items-center gap-1 border-b border-white/[0.06] px-3 pt-3">
+          <div className="flex items-center gap-1 border-b border-line/[0.06] px-3 pt-3">
             {Object.entries(tabs).map(([key, t]) => (
               <button
                 key={key}
                 onClick={() => setTab(key)}
                 className={clsx(
                   'relative rounded-t-lg px-4 py-2.5 text-sm transition',
-                  tab === key ? 'text-white' : 'text-ink-400 hover:text-ink-100',
+                  tab === key ? 'text-ink-50' : 'text-ink-400 hover:text-ink-100',
                 )}
               >
                 {t.label}
-                <span className="ml-2 rounded-md bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px]">{t.query.data?.total ?? '…'}</span>
+                <span className="ml-2 rounded-md bg-line/[0.06] px-1.5 py-0.5 font-mono text-[11px]">{t.query.data?.total ?? '…'}</span>
                 {tab === key && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand-400" />}
               </button>
             ))}
@@ -133,11 +133,11 @@ export default function DashboardPage() {
                         <Cell key={c.name} fill={c.color} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ background: '#121a2e', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8 }} itemStyle={{ color: '#e6ebf5' }} />
+                    <Tooltip contentStyle={{ background: 'var(--color-ink-900)', border: '1px solid var(--color-ink-700)', borderRadius: 8 }} itemStyle={{ color: 'var(--color-ink-100)' }} />
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="font-mono text-3xl text-white">{percent}%</span>
+                  <span className="font-mono text-3xl text-ink-50">{percent}%</span>
                   <span className="text-xs text-ink-400">complete</span>
                 </div>
               </div>
@@ -148,9 +148,9 @@ export default function DashboardPage() {
                       <span className="flex items-center gap-2 text-ink-300">
                         <span className="h-2 w-2 rounded-full" style={{ background: c.color }} /> {c.name}
                       </span>
-                      <span className="font-mono text-white">{formatNumber(c.value)}</span>
+                      <span className="font-mono text-ink-50">{formatNumber(c.value)}</span>
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-line/[0.05]">
                       <div className="h-full rounded-full transition-all duration-700" style={{ width: `${totalCount ? (c.value / totalCount) * 100 : 0}%`, background: c.color }} />
                     </div>
                   </div>
