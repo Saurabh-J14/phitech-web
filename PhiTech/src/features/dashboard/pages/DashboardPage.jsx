@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import AnimatedTabs from '@/components/rare/AnimatedTabs';
 import LiquidTooltip from '@/components/rare/LiquidTooltip';
@@ -9,7 +9,7 @@ import StatCard from '@/components/ui/StatCard';
 import Button from '@/components/ui/Button';
 import DataTable from '@/components/ui/DataTable';
 import Drawer from '@/components/ui/Drawer';
-import { ErrorState, Skeleton, Spinner } from '@/components/ui/States';
+import { ErrorState, Skeleton, TableSkeleton } from '@/components/ui/States';
 import { formatNumber } from '@/utils/format';
 import { useAuthStore } from '@/core/auth/authStore';
 import { useSubstations } from '@/features/network/hooks/useNetwork';
@@ -28,6 +28,18 @@ const COLUMNS = [
   { key: 'phase', header: 'Phase', render: (r) => <PhaseBadge phase={f.phase(r)} /> },
   { key: 'date', header: 'Updated', render: (r) => <span className="text-xs">{formatDate(f.createdOn(r))}</span> },
 ];
+
+// Shimmer stand-in for the chart: a few columns of different heights on a baseline.
+const CHART_BARS = ['h-[45%]', 'h-[75%]', 'h-[30%]', 'h-[60%]', 'h-[85%]', 'h-[40%]', 'h-[55%]'];
+function ChartSkeleton() {
+  return (
+    <div className="flex h-full min-h-[150px] items-end gap-3 px-4 pb-4 pt-6 sm:gap-5" role="status" aria-label="Loading chart">
+      {CHART_BARS.map((h, i) => (
+        <Skeleton key={i} className={`flex-1 rounded-b-none rounded-t-md ${h}`} />
+      ))}
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -62,8 +74,18 @@ export default function DashboardPage() {
   const loadingCounts = total.isLoading || completed.isLoading || pending.isLoading;
 
 
-  // Manual refresh: reload everything, keep the spinner long enough to be seen, then confirm.
+  // Fresh page load: keep the shimmer for at least 0.9s so it is seen even when the API is instant.
+  // Skipped when coming back to the dashboard with data already loaded.
+  const [warmingUp, setWarmingUp] = useState(() => total.data === undefined);
+  useEffect(() => {
+    if (!warmingUp) return;
+    const t = setTimeout(() => setWarmingUp(false), 900);
+    return () => clearTimeout(t);
+  }, [warmingUp]);
+
+  // Manual refresh: reload everything, keep the shimmer long enough to be seen, then confirm.
   const [manualRefresh, setManualRefresh] = useState(false);
+  const shimmer = manualRefresh || warmingUp;
   const refreshing = manualRefresh || total.isFetching || completed.isFetching || pending.isFetching || substations.isFetching;
   const lastUpdated = Math.max(total.dataUpdatedAt, completed.dataUpdatedAt, pending.dataUpdatedAt) || 0;
   const refresh = async () => {
@@ -71,7 +93,7 @@ export default function DashboardPage() {
     setManualRefresh(true);
     const started = Date.now();
     const results = await Promise.all([total, completed, pending, substations].map((q) => q.refetch()));
-    await new Promise((r) => setTimeout(r, Math.max(0, 700 - (Date.now() - started))));
+    await new Promise((r) => setTimeout(r, Math.max(0, 900 - (Date.now() - started))));
     setManualRefresh(false);
     const failed = results.find((r) => r.isError);
     if (failed) toast.error(`Could not refresh: ${failed.error?.message ?? 'please try again'}`);
@@ -83,7 +105,9 @@ export default function DashboardPage() {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight text-ink-50">{firstName ? `Welcome back, ${firstName}` : 'Welcome back'}</h1>
-          {!loadingCounts && (
+          {loadingCounts || shimmer ? (
+            <Skeleton className="mt-1.5 h-3.5 w-72 max-w-full" />
+          ) : (
             <p className="mt-0.5 text-sm text-ink-400">
               {formatNumber(pendingCount)} consumers are still pending. {percent}% of the survey is complete.
             </p>
@@ -112,20 +136,20 @@ export default function DashboardPage() {
 
       <div
         aria-busy={manualRefresh || undefined}
-        className={clsx('grid shrink-0 grid-cols-1 gap-4 transition-opacity duration-300 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]', manualRefresh && 'pointer-events-none opacity-50')}
+        className={clsx('grid shrink-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]', manualRefresh && 'pointer-events-none')}
       >
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <button className="text-left" onClick={() => showTab('total')}>
-          <StatCard label="Total Consumers" value={totalCount} icon={Users} tone="cyan" loading={total.isLoading} hint="All registered consumers" />
+          <StatCard label="Total Consumers" value={totalCount} icon={Users} tone="cyan" loading={total.isLoading || shimmer} hint="All registered consumers" />
         </button>
         <button className="text-left" onClick={() => showTab('completed')}>
-          <StatCard label="Completed" value={doneCount} icon={CheckCircle2} tone="green" loading={completed.isLoading} hint={`${percent}% surveyed`} />
+          <StatCard label="Completed" value={doneCount} icon={CheckCircle2} tone="green" loading={completed.isLoading || shimmer} hint={`${percent}% surveyed`} />
         </button>
         <button className="text-left" onClick={() => showTab('pending')}>
-          <StatCard label="Pending" value={pendingCount} icon={Clock3} tone="amber" loading={pending.isLoading} hint="Waiting for field update" />
+          <StatCard label="Pending" value={pendingCount} icon={Clock3} tone="amber" loading={pending.isLoading || shimmer} hint="Waiting for field update" />
         </button>
         <button className="text-left" onClick={() => navigate('/network')}>
-          <StatCard label="Substations" value={substations.data?.length ?? 0} icon={Zap} tone="violet" loading={substations.isLoading} hint="Across the network" />
+          <StatCard label="Substations" value={substations.data?.length ?? 0} icon={Zap} tone="violet" loading={substations.isLoading || shimmer} hint="Across the network" />
         </button>
       </div>
 
@@ -145,8 +169,8 @@ export default function DashboardPage() {
           </div>
         </header>
         <div className="h-[250px] px-1 pb-2 sm:h-[220px] sm:px-2 xl:h-auto xl:min-h-[170px] xl:flex-1">
-          {completed.isLoading || pending.isLoading ? (
-            <Skeleton className="m-3 h-[150px]" />
+          {completed.isLoading || pending.isLoading || shimmer ? (
+            <ChartSkeleton />
           ) : (
             <SurveyChart completed={completed.data?.items} pending={pending.data?.items} />
           )}
@@ -157,14 +181,8 @@ export default function DashboardPage() {
       <section
         ref={tableRef}
         aria-busy={manualRefresh || undefined}
-        className={clsx('panel relative flex min-h-[320px] flex-1 scroll-mt-20 flex-col overflow-hidden transition-opacity duration-300', manualRefresh && 'opacity-60')}
+        className="panel relative flex min-h-[320px] flex-1 scroll-mt-20 flex-col overflow-hidden"
       >
-        {/* Sliding bar along the top of the list while it reloads */}
-        {manualRefresh && (
-          <div className="absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden bg-brand-500/15" role="progressbar" aria-label="Refreshing">
-            <div className="h-full w-1/3 animate-[refresh-bar_1s_ease-in-out_infinite] rounded-full bg-brand-400" />
-          </div>
-        )}
         <div className="flex shrink-0 items-center overflow-x-auto border-b border-line/[0.06] px-3 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <AnimatedTabs
             layoutId="dashboard-tab"
@@ -182,9 +200,9 @@ export default function DashboardPage() {
             }))}
           />
         </div>
-        {active.isLoading && <Spinner label="Loading consumers…" />}
-        {active.isError && <ErrorState error={active.error} onRetry={active.refetch} />}
-        {active.isSuccess && (
+        {(active.isLoading || shimmer) && <TableSkeleton />}
+        {!shimmer && active.isError && <ErrorState error={active.error} onRetry={active.refetch} />}
+        {!shimmer && active.isSuccess && (
           <DataTable key={tab} fill rows={active.data.items} columns={COLUMNS} pageSize={50} onRowClick={setSelected} searchPlaceholder="Search number, meter, DT…" />
         )}
       </section>

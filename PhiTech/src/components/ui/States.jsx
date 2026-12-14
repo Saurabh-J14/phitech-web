@@ -11,7 +11,45 @@ export function Spinner({ label = 'Loading…' }) {
 }
 
 export function Skeleton({ className = 'h-4 w-full' }) {
-  return <div className={`animate-pulse rounded-md bg-line/[0.05] ${className}`} />;
+  return <div aria-hidden="true" className={`shimmer rounded-md ${className}`} />;
+}
+
+// Shimmer stand-in for a DataTable: search bar, then rows (table on desktop, cards on phones).
+const ROW_WIDTHS = ['w-28', 'w-24', 'w-36', 'w-28', 'w-16', 'w-8', 'w-32'];
+export function TableSkeleton({ rows = 8 }) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col" role="status" aria-label="Loading list">
+      <div className="flex items-center gap-3 border-b border-line/[0.06] px-3 py-2 sm:px-5">
+        <Skeleton className="h-10 w-full sm:h-8 sm:max-w-xs" />
+        <Skeleton className="hidden h-3 w-16 sm:block" />
+      </div>
+      <div className="hidden border-b border-line/[0.06] px-5 py-3 md:flex md:gap-8">
+        {ROW_WIDTHS.map((w, i) => (
+          <Skeleton key={i} className={`h-2.5 ${w} opacity-70`} />
+        ))}
+      </div>
+      <ul className="min-h-0 flex-1 divide-y divide-line/[0.04] overflow-hidden">
+        {Array.from({ length: rows }, (_, r) => (
+          <li key={r} className="px-4 py-3 md:flex md:items-center md:gap-8 md:px-5 md:py-2.5">
+            {/* Desktop: one bar per column */}
+            {ROW_WIDTHS.map((w, i) => (
+              <Skeleton key={i} className={`hidden h-3.5 md:block ${w}`} />
+            ))}
+            {/* Phones: card-like block */}
+            <div className="space-y-2 md:hidden">
+              <Skeleton className="h-4 w-40" />
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-3 w-28" />
+                <Skeleton className="h-3 w-16" />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export function EmptyState({ icon: Icon = Inbox, title = 'Nothing here yet', message }) {
@@ -39,6 +77,30 @@ export function ErrorState({ error, onRetry }) {
           Try again
         </Button>
       )}
+    </div>
+  );
+}
+
+// Whole-page shimmer shown while a page's code downloads: title, four cards and a large panel.
+export function PageSkeleton() {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-4" role="status" aria-label="Loading page">
+      <div className="space-y-2">
+        <Skeleton className="h-6 w-56" />
+        <Skeleton className="h-3.5 w-80 max-w-full" />
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="panel space-y-3 px-4 py-4">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-7 w-16" />
+            <Skeleton className="h-3 w-32 max-w-full" />
+          </div>
+        ))}
+      </div>
+      <div className="panel flex min-h-[320px] flex-1 flex-col overflow-hidden">
+        <TableSkeleton />
+      </div>
     </div>
   );
 }

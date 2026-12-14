@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import AppLayout from '@/components/layout/AppLayout';
 import ProtectedRoute from '@/core/auth/ProtectedRoute';
-import { Spinner } from '@/components/ui/States';
+import { PageSkeleton } from '@/components/ui/States';
 import { RouteErrorScreen, clearChunkReloadFlag } from '@/components/ui/ErrorScreen';
 
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
@@ -19,7 +19,7 @@ function PageLoaded() {
 }
 
 const page = (Component) => (
-  <Suspense fallback={<Spinner />}>
+  <Suspense fallback={<PageSkeleton />}>
     <Component />
     <PageLoaded />
   </Suspense>
