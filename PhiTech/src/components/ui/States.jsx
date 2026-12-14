@@ -82,6 +82,23 @@ export function ErrorState({ error, onRetry }) {
 }
 
 // Whole-page shimmer shown while a page's code downloads: title, four cards and a large panel.
+// Generic page shimmer (page title + one large card), for pages other than the dashboard.
+export function ContentSkeleton() {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3" role="status" aria-label="Loading page">
+      <div className="mb-1 space-y-2">
+        <Skeleton className="h-2.5 w-20" />
+        <Skeleton className="h-6 w-56" />
+        <Skeleton className="h-3.5 w-80 max-w-full" />
+      </div>
+      <div className="panel flex min-h-[320px] flex-1 flex-col overflow-hidden">
+        <TableSkeleton />
+      </div>
+    </div>
+  );
+}
+
+// Dashboard-shaped shimmer: title, four stat cards and the list.
 export function PageSkeleton() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4" role="status" aria-label="Loading page">

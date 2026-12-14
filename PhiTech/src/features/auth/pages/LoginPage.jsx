@@ -1,12 +1,11 @@
 import { Fragment, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
-import { Building2, Eye, EyeOff, Gauge, GitBranch, Lock, User, Zap } from 'lucide-react';
+import { Building2, Eye, EyeOff, Gauge, GitBranch, Loader2, Lock, User, Zap } from 'lucide-react';
 import AppIcon from '@/components/ui/AppIcon';
 import Wordmark from '@/components/ui/Wordmark';
 import TechLabsCredit from '@/components/ui/TechLabsCredit';
 import toast from 'react-hot-toast';
-import LiquidButton from '@/components/rare/LiquidButton';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import GridFlowBackground from '@/components/ui/GridFlowBackground';
 import { authService } from '@/services/authService';
@@ -91,7 +90,9 @@ export default function LoginPage() {
         </div>
 
         <div className="max-w-lg">
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-brand-400">UtilityNet Web</p>
+          <p className="mb-3 text-base font-semibold tracking-tight">
+            <span className="text-mark-red">UtilityNet</span> <span className="text-mark-blue">Web</span>
+          </p>
           <h1 className="text-4xl font-semibold leading-[1.15] tracking-tight text-ink-50 xl:text-[2.75rem]">
             Your grid, from substation to{' '}
             <span className="bg-gradient-to-r from-brand-400 to-accent-500 bg-clip-text text-transparent">consumer meter</span>.
@@ -112,14 +113,13 @@ export default function LoginPage() {
 
       {/* Right: sign in */}
       <section className="relative flex items-center justify-center px-4 pb-8 pt-20 sm:p-8">
-        <div className="w-full max-w-[400px]">
+        <div className="relative w-full max-w-[400px]">
           <div className="mb-6 flex items-center justify-center gap-3 lg:hidden">
             <AppIcon className="h-10 w-10" />
             <Wordmark className="text-2xl" />
           </div>
 
-          <form onSubmit={submit} className="panel relative overflow-hidden rounded-3xl bg-ink-900/85 p-6 shadow-2xl sm:p-8">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-400/60 to-transparent" />
+          <form onSubmit={submit} className="glass-card relative overflow-hidden rounded-3xl p-6 sm:p-8">
 
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500/15 to-accent-500/15 text-brand-400 ring-1 ring-brand-500/20">
               <Lock className="h-5 w-5" />
@@ -173,16 +173,10 @@ export default function LoginPage() {
               </label>
             </div>
 
-            <LiquidButton
-              type="submit"
-              disabled={mutation.isPending}
-              className="mt-6 flex w-full"
-              buttonClassName="w-full"
-              backgroundColor="bg-gradient-to-r from-brand-500 to-accent-500"
-              textColor="text-white"
-            >
-              {mutation.isPending ? 'Signing in...' : 'Sign in'}
-            </LiquidButton>
+            <button type="submit" disabled={mutation.isPending} aria-busy={mutation.isPending || undefined} className="glass-blue-btn mt-6">
+              {mutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {mutation.isPending ? 'Signing in…' : 'Sign in'}
+            </button>
 
             <p className="mt-5 text-center text-xs text-ink-400">Need access? Contact your administrator.</p>
           </form>
