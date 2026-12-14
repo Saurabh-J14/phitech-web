@@ -6,7 +6,7 @@ import Button from '@/components/ui/Button';
 import PageHeader from '@/components/ui/PageHeader';
 import DataTable from '@/components/ui/DataTable';
 import HoldToDelete from '@/components/rare/HoldToDelete';
-import { EmptyState, ErrorState, Spinner } from '@/components/ui/States';
+import { EmptyState, ErrorState, TableSkeleton } from '@/components/ui/States';
 import NetworkPicker from '../components/NetworkPicker';
 import { useCreateDt, useDeleteDt, useDts } from '../hooks/useNetwork';
 
@@ -44,14 +44,14 @@ export default function DtManagementPage() {
     <>
       <PageHeader eyebrow="Network" title="DT Management" description="Add or remove distribution transformers (DTC) on a feeder." />
 
-      <Card className="mb-4 sm:mb-6">
+      <Card className="mb-3">
         <NetworkPicker value={net} onChange={setNet} />
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card title="Transformers" subtitle={net.feederId ? `Feeder ${net.feederId}` : 'Select a feeder'} icon={Cable} bodyClassName="p-0">
           {!net.feederId && <EmptyState icon={Cable} title="No feeder selected" message="Pick a substation and feeder above." />}
-          {net.feederId && dts.isLoading && <Spinner label="Loading DTs…" />}
+          {net.feederId && dts.isLoading && <TableSkeleton />}
           {net.feederId && dts.isError && <ErrorState error={dts.error} onRetry={dts.refetch} />}
           {net.feederId && dts.isSuccess && (
             <DataTable

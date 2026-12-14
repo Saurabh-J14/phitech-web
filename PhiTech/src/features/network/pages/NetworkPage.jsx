@@ -4,13 +4,13 @@ import clsx from 'clsx';
 import { Building2, Cable, ChevronRight, GitBranch, Search, Users } from 'lucide-react';
 import Card from '@/components/ui/Card';
 import PageHeader from '@/components/ui/PageHeader';
-import { EmptyState, ErrorState, Skeleton, Spinner } from '@/components/ui/States';
+import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States';
 import { useDts, useFeeders, useSubstations } from '../hooks/useNetwork';
 
 function FeederCard({ substation, feederId, onOpen }) {
   const dts = useDts(feederId);
   return (
-    <div className="rounded-xl border border-line/[0.06] bg-ink-850/60 p-4 transition hover:border-brand-500/30">
+    <div className="surface lift p-3.5">
       <div className="flex items-center gap-2">
         <GitBranch className="h-4 w-4 text-brand-400" />
         <p className="font-mono text-sm text-ink-50">{feederId}</p>
@@ -60,7 +60,7 @@ export default function NetworkPage() {
     <>
       <PageHeader eyebrow="Network" title="Substations & Feeders" description="Browse the network: substation → feeder → distribution transformer." />
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
         <Card title="Substations" subtitle={`${substations.data?.length ?? 0} total`} icon={Building2} bodyClassName="p-0">
           <div className="border-b border-line/[0.06] p-3">
             <div className="relative">
@@ -91,7 +91,17 @@ export default function NetworkPage() {
         <div ref={feedersRef} className="min-w-0 scroll-mt-20">
         <Card title={selected || 'Feeders'} subtitle={selected ? `${feeders.data?.length ?? 0} feeders` : 'Select a substation'} icon={GitBranch}>
           {!selected && <EmptyState icon={GitBranch} title="No substation selected" message="Choose a substation to load its feeders and DTs." />}
-          {selected && feeders.isLoading && <Spinner label="Loading feeders…" />}
+          {selected && feeders.isLoading && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Loading feeders">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="surface space-y-3 p-3.5">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              ))}
+            </div>
+          )}
           {selected && feeders.isError && <ErrorState error={feeders.error} onRetry={feeders.refetch} />}
           {selected && feeders.isSuccess && feeders.data.length === 0 && <EmptyState title="No feeders on this substation" />}
           {selected && feeders.isSuccess && feeders.data.length > 0 && (

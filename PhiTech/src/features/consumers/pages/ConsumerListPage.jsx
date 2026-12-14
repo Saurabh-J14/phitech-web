@@ -4,7 +4,7 @@ import { ArrowUpRight, Hash, Users } from 'lucide-react';
 import Card from '@/components/ui/Card';
 import PageHeader from '@/components/ui/PageHeader';
 import DataTable from '@/components/ui/DataTable';
-import { EmptyState, ErrorState, Spinner } from '@/components/ui/States';
+import { EmptyState, ErrorState, TableSkeleton } from '@/components/ui/States';
 import NetworkPicker from '@/features/network/components/NetworkPicker';
 import { useConsumersByFeeder } from '../hooks/useConsumers';
 
@@ -27,7 +27,7 @@ export default function ConsumerListPage() {
         description="Pick substation, feeder and the DT to map. Then open a consumer to update their details."
       />
 
-      <Card className="mb-4 sm:mb-6">
+      <Card className="mb-3">
         <NetworkPicker value={net} onChange={setNet} withDt />
         {net.feederId && !net.dtName && (
           <p className="mt-3 text-xs text-amber-300/80">Tip: select a DT. The consumer you open will be mapped to it, like in the mobile app.</p>
@@ -36,7 +36,7 @@ export default function ConsumerListPage() {
 
       <Card title="Consumers" subtitle={net.feederId ? `Feeder ${net.feederId}` : 'Select a feeder'} icon={Users} bodyClassName="p-0">
         {!net.feederId && <EmptyState icon={Users} title="No feeder selected" message="Pick a substation and feeder to list its consumers." />}
-        {net.feederId && consumers.isLoading && <Spinner label="Loading consumers…" />}
+        {net.feederId && consumers.isLoading && <TableSkeleton />}
         {net.feederId && consumers.isError && <ErrorState error={consumers.error} onRetry={consumers.refetch} />}
         {net.feederId && consumers.isSuccess && (
           <DataTable

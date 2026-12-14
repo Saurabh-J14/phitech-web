@@ -24,9 +24,9 @@ const COLUMNS = [
   { key: 'meter', header: 'Meter No.', render: (r) => <span className="font-mono text-xs">{f.meter(r) || '—'}</span> },
   { key: 'substation', header: 'Substation', render: (r) => f.substation(r) || '—' },
   { key: 'feeder', header: 'Feeder', render: (r) => <span className="font-mono text-xs">{f.feederId(r) || '—'}</span> },
-  { key: 'dt', header: 'DT', render: (r) => f.dtName(r) || '—' },
-  { key: 'phase', header: 'Phase', render: (r) => <PhaseBadge phase={f.phase(r)} /> },
-  { key: 'date', header: 'Updated', render: (r) => <span className="text-xs">{formatDate(f.createdOn(r))}</span> },
+  { key: 'dt', header: 'DT', align: 'center', render: (r) => f.dtName(r) || '—' },
+  { key: 'phase', header: 'Phase', align: 'center', render: (r) => <PhaseBadge phase={f.phase(r)} /> },
+  { key: 'date', header: 'Updated', align: 'center', render: (r) => <span className="text-xs">{formatDate(f.createdOn(r))}</span> },
 ];
 
 // Shimmer stand-in for the chart: a few columns of different heights on a baseline.
@@ -87,7 +87,6 @@ export default function DashboardPage() {
   const [manualRefresh, setManualRefresh] = useState(false);
   const shimmer = manualRefresh || warmingUp;
   const refreshing = manualRefresh || total.isFetching || completed.isFetching || pending.isFetching || substations.isFetching;
-  const lastUpdated = Math.max(total.dataUpdatedAt, completed.dataUpdatedAt, pending.dataUpdatedAt) || 0;
   const refresh = async () => {
     if (manualRefresh) return;
     setManualRefresh(true);
@@ -113,12 +112,7 @@ export default function DashboardPage() {
             </p>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-3">
-          {lastUpdated > 0 && (
-            <span className="hidden text-xs text-ink-400 sm:inline" aria-live="polite">
-              {manualRefresh ? 'Refreshing…' : `Updated ${new Date(lastUpdated).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`}
-            </span>
-          )}
+        <div className="flex shrink-0 items-center">
         <LiquidTooltip text={refreshing ? 'Refreshing…' : 'Refresh data'} placement="bottom">
           <button
             type="button"
@@ -210,14 +204,14 @@ export default function DashboardPage() {
       <Drawer
         open={!!selected}
         onClose={() => setSelected(null)}
-        title="Consumer"
-        subtitle={selected ? f.number(selected) : ''}
+        title="Consumer details"
         width="max-w-3xl"
+        variant="modal"
       >
         {selected && (
           <>
-            <ConsumerProfile consumer={selected} />
-            <div className="mt-4 flex justify-end">
+            <ConsumerProfile consumer={selected} nested />
+            <div className="mt-2.5 flex justify-end [&>button]:w-full [&>button]:justify-center sm:[&>button]:w-auto">
               <Button icon={Pencil} onClick={() => navigate(`/consumers/search/${encodeURIComponent(f.number(selected))}`)}>
                 Open &amp; update
               </Button>
