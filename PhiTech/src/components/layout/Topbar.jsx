@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Menu, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import ProfileMenu from './ProfileMenu';
 import ThemeToggle from '@/components/ui/ThemeToggle';
+import SidebarToggleIcon from '@/components/ui/SidebarToggleIcon';
 
-export default function Topbar({ onMenu }) {
+export default function Topbar({ menuOpen, onMenu }) {
   const navigate = useNavigate();
   const [number, setNumber] = useState('');
 
@@ -15,9 +16,17 @@ export default function Topbar({ onMenu }) {
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line/[0.06] bg-ink-950/70 px-3 backdrop-blur-xl sm:h-16 sm:gap-3 sm:px-4 lg:px-8">
-      <button className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-300 hover:bg-line/[0.05] lg:hidden" onClick={onMenu} aria-label="Open menu">
-        <Menu className="h-5 w-5" />
+    <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-line/[0.06] bg-ink-950/70 px-3 backdrop-blur-xl sm:h-13 sm:gap-3 sm:px-4 lg:px-8">
+      <button
+        type="button"
+        className="group -ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-300 transition hover:bg-line/[0.05] hover:text-ink-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 active:scale-95 lg:-ml-2"
+        onClick={onMenu}
+        aria-label={menuOpen ? 'Hide menu' : 'Show menu'}
+        aria-expanded={menuOpen}
+        aria-controls="side-menu"
+        title={menuOpen ? 'Hide menu' : 'Show menu'}
+      >
+        <SidebarToggleIcon open={menuOpen} />
       </button>
 
       <form onSubmit={search} role="search" className="relative min-w-0 flex-1 sm:max-w-md">

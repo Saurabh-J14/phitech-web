@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-const BAR_COLORS = { light: '#ffffff', dark: '#0a0f1c' };
+const BAR_COLORS = { light: '#ffffff', dark: '#10151f' };
 
 const apply = (theme) => {
   document.documentElement.dataset.theme = theme;

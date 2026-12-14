@@ -31,11 +31,11 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
 
   return (
     <div className={fill ? 'flex min-h-0 flex-1 flex-col' : undefined}>
-      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line/[0.06] px-3 py-3 sm:px-5">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line/[0.06] px-3 py-2 sm:px-5">
         <div className="relative w-full sm:max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <input
-            className="field h-10 pl-9 sm:h-9"
+            className="field h-10 pl-9 sm:h-8"
             type="search"
             enterKeyHint="search"
             autoComplete="off"
@@ -97,7 +97,7 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
             <thead className={fill ? 'sticky top-0 z-10 bg-ink-900' : undefined}>
               <tr className="border-b border-line/[0.06] text-xs uppercase tracking-wider text-ink-400">
                 {cols.map((c) => (
-                  <th key={c.key} className="whitespace-nowrap px-5 py-3 font-medium">
+                  <th key={c.key} className="whitespace-nowrap px-5 py-2 font-medium">
                     {c.header ?? humanize(c.key)}
                   </th>
                 ))}
@@ -111,7 +111,7 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
                   className={`border-b border-line/[0.04] transition last:border-0 ${onRowClick ? 'cursor-pointer hover:bg-brand-500/[0.05]' : ''}`}
                 >
                   {cols.map((c) => (
-                    <td key={c.key} className={`whitespace-nowrap px-5 text-ink-300 ${fill ? 'py-2.5' : 'py-3'}`}>
+                    <td key={c.key} className={`whitespace-nowrap px-5 text-ink-300 ${fill ? 'py-1.5' : 'py-2'}`}>
                       {c.render ? c.render(row) : String(row?.[c.key] ?? '—')}
                     </td>
                   ))}

@@ -29,7 +29,7 @@ export default function AnimatedTabs({ tabs, activeTab, onChange, className, lay
             onTouchStart={() => setHoveredTab(null)}
             whileTap={{ scale: 0.95 }}
             className={clsx(
-              'relative z-10 min-h-9 cursor-pointer whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold outline-none transition-colors duration-200 sm:px-4 sm:text-sm',
+              'relative z-10 min-h-9 cursor-pointer whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold outline-none transition-colors duration-200 sm:min-h-8 sm:px-4 sm:py-1.5 sm:text-sm',
               isActive ? 'text-white dark:text-black' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200',
             )}
             style={{ WebkitTapHighlightColor: 'transparent' }}
