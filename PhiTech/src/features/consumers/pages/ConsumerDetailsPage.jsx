@@ -5,7 +5,7 @@ import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Drawer from '@/components/ui/Drawer';
 import PageHeader from '@/components/ui/PageHeader';
-import { EmptyState, ErrorState, Spinner } from '@/components/ui/States';
+import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States';
 import { useConsumer } from '../hooks/useConsumers';
 import ConsumerProfile from '../components/ConsumerProfile';
 import ConsumerUpdateForm from '../components/ConsumerUpdateForm';
@@ -42,7 +42,7 @@ export default function ConsumerDetailsPage() {
         }
       />
 
-      <Card className="mb-4 sm:mb-6">
+      <Card className="mb-3" bodyClassName="p-3 sm:p-4">
         <form onSubmit={search} className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
@@ -69,7 +69,28 @@ export default function ConsumerDetailsPage() {
           <EmptyState icon={UserSearch} title="Search for a consumer" message="Enter a consumer number above, or open one from the Consumer List." />
         </Card>
       )}
-      {consumerNumber && consumer.isLoading && <Spinner label="Fetching consumer…" />}
+      {consumerNumber && consumer.isLoading && (
+        <div className="space-y-3" role="status" aria-label="Loading consumer">
+          <div className="panel space-y-2 px-4 py-3">
+            <Skeleton className="h-2.5 w-28" />
+            <Skeleton className="h-6 w-56" />
+            <Skeleton className="h-3 w-40" />
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="panel grid grid-cols-2 gap-3 px-4 py-3.5">
+                <Skeleton className="col-span-2 h-3 w-28" />
+                {Array.from({ length: 4 }).map((__, j) => (
+                  <div key={j} className="space-y-1.5">
+                    <Skeleton className="h-2.5 w-16" />
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {consumerNumber && consumer.isError && (
         <Card>
           <ErrorState error={consumer.error} onRetry={consumer.refetch} />
@@ -82,7 +103,7 @@ export default function ConsumerDetailsPage() {
       )}
       {consumer.data && <ConsumerProfile consumer={consumer.data} />}
 
-      <Drawer open={editing} onClose={() => setEditing(false)} title="Update consumer" subtitle={consumerNumber} width="max-w-2xl">
+      <Drawer open={editing} onClose={() => setEditing(false)} title="Update consumer" subtitle={consumerNumber} width="max-w-2xl" variant="modal">
         {consumer.data && <ConsumerUpdateForm consumer={consumer.data} dtFromList={dtFromList} onDone={() => setEditing(false)} />}
       </Drawer>
     </>

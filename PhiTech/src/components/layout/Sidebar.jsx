@@ -59,7 +59,7 @@ export default function Sidebar({ open, overlay, onClose }) {
         <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           {NAV.map((group) => (
             <div key={group.section}>
-              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-400/70">{group.section}</p>
+              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-400">{group.section}</p>
               <ul className="space-y-0.5">
                 {group.items.map(({ to, label, icon: Icon, end }) => (
                   <li key={to}>

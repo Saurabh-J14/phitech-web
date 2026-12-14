@@ -69,6 +69,10 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
   const set = (key) => (e) => setForm((s) => ({ ...s, [key]: e.target.value }));
 
   const locate = () => {
+    // Browsers only share location on https:// (or localhost); on plain http they refuse with a cryptic error.
+    if (!window.isSecureContext) {
+      return toast.error('Location needs a secure (https) connection. Type the latitude and longitude for now, or open the site over https.', { duration: 6000 });
+    }
     if (!navigator.geolocation) return toast.error('Location is not available in this browser');
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
@@ -77,7 +81,12 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
         setLocating(false);
       },
       (err) => {
-        toast.error(err.message || 'Could not get location');
+        const messages = {
+          1: 'Location permission was blocked. Allow location for this site in the browser settings.',
+          2: 'Your location could not be found. Check that location is turned on.',
+          3: 'Getting your location took too long. Please try again.',
+        };
+        toast.error(messages[err.code] || 'Could not get location');
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 15000 },
@@ -122,13 +131,13 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-6">
+    <form onSubmit={submit} className="space-y-5">
       <section>
         <p className="label">Network mapping</p>
         <NetworkPicker value={form.net} onChange={(net) => setForm((s) => ({ ...s, net }))} withDt />
       </section>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="label">Meter Number</span>
           <input className="field font-mono" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={form.MeterNumber} onChange={set('MeterNumber')} />
@@ -170,14 +179,14 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
         </div>
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <p className="label mb-0">Location</p>
           <Button type="button" variant="ghost" size="sm" className="h-9" icon={Crosshair} loading={locating} onClick={locate}>
             Use my location
           </Button>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <input className="field font-mono" placeholder="Latitude" aria-label="Latitude" autoComplete="off" value={form.Latitude} onChange={set('Latitude')} />
           <input className="field font-mono" placeholder="Longitude" aria-label="Longitude" autoComplete="off" value={form.Longitude} onChange={set('Longitude')} />
         </div>
@@ -187,7 +196,7 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
       <section>
         <p className="label">Meter photo</p>
         {preparing ? (
-          <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-line/10 bg-ink-850/50 px-4 py-8 text-sm text-ink-300" role="status">
+          <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-line/10 bg-ink-850/50 px-4 py-6 text-sm text-ink-300" role="status">
             <Loader2 className="h-4 w-4 animate-spin text-brand-400" /> Preparing photo…
           </div>
         ) : preview ? (
@@ -204,7 +213,7 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
             )}
           </div>
         ) : (
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line/10 bg-ink-850/50 px-4 py-8 text-center transition hover:border-brand-500/40 hover:bg-brand-500/[0.03]">
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line/10 bg-ink-850/50 px-4 py-6 text-center transition hover:border-brand-500/40 hover:bg-brand-500/[0.03]">
             <Camera className="h-6 w-6 text-ink-400" />
             <span className="text-sm text-ink-300">Take or upload a photo</span>
             <span className="text-xs text-ink-400">JPG or PNG</span>
@@ -213,7 +222,13 @@ export default function ConsumerUpdateForm({ consumer, dtFromList, onDone }) {
         )}
       </section>
 
-      <div className="grid grid-cols-2 gap-2 border-t border-line/[0.06] pt-5 sm:flex sm:justify-end">
+      {/* In the pop-up the buttons stay pinned to the bottom while the form scrolls. */}
+      <div
+        className={clsx(
+          'grid grid-cols-2 gap-2 border-t border-line/[0.06] sm:flex sm:justify-end',
+          onDone ? 'sticky -bottom-3 z-10 -mx-3 -mb-3 bg-ink-900 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-bottom-4 sm:-mx-4 sm:-mb-4 sm:px-4 sm:pb-4' : 'pt-4',
+        )}
+      >
         {onDone && (
           <Button type="button" variant="secondary" className="justify-center" onClick={onDone}>
             Cancel

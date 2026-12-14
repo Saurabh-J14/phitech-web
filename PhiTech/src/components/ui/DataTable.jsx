@@ -97,7 +97,7 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
             <thead className={fill ? 'sticky top-0 z-10 bg-ink-900' : undefined}>
               <tr className="border-b border-line/[0.06] text-xs uppercase tracking-wider text-ink-400">
                 {cols.map((c) => (
-                  <th key={c.key} className="whitespace-nowrap px-5 py-2 font-medium">
+                  <th key={c.key} className={`whitespace-nowrap px-5 py-2 font-medium ${c.align === 'center' ? 'text-center' : ''}`}>
                     {c.header ?? humanize(c.key)}
                   </th>
                 ))}
@@ -111,7 +111,7 @@ export default function DataTable({ rows, columns, onRowClick, pageSize = 12, se
                   className={`border-b border-line/[0.04] transition last:border-0 ${onRowClick ? 'cursor-pointer hover:bg-brand-500/[0.05]' : ''}`}
                 >
                   {cols.map((c) => (
-                    <td key={c.key} className={`whitespace-nowrap px-5 text-ink-300 ${fill ? 'py-1.5' : 'py-2'}`}>
+                    <td key={c.key} className={`whitespace-nowrap px-5 text-ink-300 ${fill ? 'py-1.5' : 'py-2'} ${c.align === 'center' ? 'text-center' : ''}`}>
                       {c.render ? c.render(row) : String(row?.[c.key] ?? '—')}
                     </td>
                   ))}
