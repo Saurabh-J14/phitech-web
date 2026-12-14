@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import AnimatedTabs from '@/components/rare/AnimatedTabs';
 import LiquidTooltip from '@/components/rare/LiquidTooltip';
 import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { CheckCircle2, Clock3, Pencil, RefreshCw, Users, Zap } from 'lucide-react';
 import StatCard from '@/components/ui/StatCard';
 import Button from '@/components/ui/Button';
@@ -61,8 +62,21 @@ export default function DashboardPage() {
   const loadingCounts = total.isLoading || completed.isLoading || pending.isLoading;
 
 
-  const refreshing = total.isFetching || completed.isFetching || pending.isFetching || substations.isFetching;
-  const refresh = () => [total, completed, pending, substations].forEach((q) => q.refetch());
+  // Manual refresh: reload everything, keep the spinner long enough to be seen, then confirm.
+  const [manualRefresh, setManualRefresh] = useState(false);
+  const refreshing = manualRefresh || total.isFetching || completed.isFetching || pending.isFetching || substations.isFetching;
+  const lastUpdated = Math.max(total.dataUpdatedAt, completed.dataUpdatedAt, pending.dataUpdatedAt) || 0;
+  const refresh = async () => {
+    if (manualRefresh) return;
+    setManualRefresh(true);
+    const started = Date.now();
+    const results = await Promise.all([total, completed, pending, substations].map((q) => q.refetch()));
+    await new Promise((r) => setTimeout(r, Math.max(0, 700 - (Date.now() - started))));
+    setManualRefresh(false);
+    const failed = results.find((r) => r.isError);
+    if (failed) toast.error(`Could not refresh: ${failed.error?.message ?? 'please try again'}`);
+    else toast.success('Dashboard updated with the latest data');
+  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -75,6 +89,12 @@ export default function DashboardPage() {
             </p>
           )}
         </div>
+        <div className="flex shrink-0 items-center gap-3">
+          {lastUpdated > 0 && (
+            <span className="hidden text-xs text-ink-400 sm:inline" aria-live="polite">
+              {manualRefresh ? 'Refreshing…' : `Updated ${new Date(lastUpdated).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`}
+            </span>
+          )}
         <LiquidTooltip text={refreshing ? 'Refreshing…' : 'Refresh data'} placement="bottom">
           <button
             type="button"
@@ -87,9 +107,13 @@ export default function DashboardPage() {
             <RefreshCw className={clsx('h-4 w-4', refreshing && 'animate-spin text-brand-400')} />
           </button>
         </LiquidTooltip>
+        </div>
       </div>
 
-      <div className="grid shrink-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+      <div
+        aria-busy={manualRefresh || undefined}
+        className={clsx('grid shrink-0 grid-cols-1 gap-4 transition-opacity duration-300 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]', manualRefresh && 'pointer-events-none opacity-50')}
+      >
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <button className="text-left" onClick={() => showTab('total')}>
           <StatCard label="Total Consumers" value={totalCount} icon={Users} tone="cyan" loading={total.isLoading} hint="All registered consumers" />
@@ -130,7 +154,17 @@ export default function DashboardPage() {
       </section>
       </div>
 
-      <section ref={tableRef} className="panel flex min-h-[320px] flex-1 scroll-mt-20 flex-col overflow-hidden">
+      <section
+        ref={tableRef}
+        aria-busy={manualRefresh || undefined}
+        className={clsx('panel relative flex min-h-[320px] flex-1 scroll-mt-20 flex-col overflow-hidden transition-opacity duration-300', manualRefresh && 'opacity-60')}
+      >
+        {/* Sliding bar along the top of the list while it reloads */}
+        {manualRefresh && (
+          <div className="absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden bg-brand-500/15" role="progressbar" aria-label="Refreshing">
+            <div className="h-full w-1/3 animate-[refresh-bar_1s_ease-in-out_infinite] rounded-full bg-brand-400" />
+          </div>
+        )}
         <div className="flex shrink-0 items-center overflow-x-auto border-b border-line/[0.06] px-3 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <AnimatedTabs
             layoutId="dashboard-tab"

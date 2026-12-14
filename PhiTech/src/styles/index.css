@@ -188,3 +188,13 @@
 :root[data-theme='light'] .field {
   border-color: rgb(15 23 42 / 0.14);
 }
+
+/* Dashboard refresh: bar sliding along the top of the list */
+@keyframes refresh-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
