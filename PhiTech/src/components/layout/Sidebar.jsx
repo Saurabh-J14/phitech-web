@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import clsx from 'clsx';
 import { NavLink } from 'react-router-dom';
-import { Cable, ChevronDown, LayoutDashboard, Network, UserSearch, Users } from 'lucide-react';
+import { Cable, LayoutDashboard, Network, UserSearch, Users } from 'lucide-react';
 import AppIcon from '@/components/ui/AppIcon';
 import Wordmark from '@/components/ui/Wordmark';
-import { STATUS_DOT, useApiStatus } from './useApiStatus';
 
 const NAV = [
   {
@@ -27,41 +25,26 @@ const NAV = [
   },
 ];
 
-const COLLAPSED_KEY = 'phitech-nav-collapsed';
-
-function useCollapsedGroups() {
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(COLLAPSED_KEY)) ?? {};
-    } catch {
-      return {};
-    }
-  });
-  const toggle = (section) =>
-    setCollapsed((prev) => {
-      const next = { ...prev, [section]: !prev[section] };
-      localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next));
-      return next;
-    });
-  return [collapsed, toggle];
-}
-
-export default function Sidebar({ open, onClose }) {
-  const status = useApiStatus();
-  const [collapsed, toggleGroup] = useCollapsedGroups();
+// open: whether the menu is showing. overlay: phone/tablet style (covers the page, closes after a tap).
+export default function Sidebar({ open, overlay, onClose }) {
   return (
     <>
-      <div
-        className={clsx('fixed inset-0 z-30 bg-black/60 backdrop-blur-sm transition lg:hidden', open ? 'opacity-100' : 'pointer-events-none opacity-0')}
-        onClick={onClose}
-      />
+      {overlay && (
+        <div
+          className={clsx('fixed inset-0 z-30 bg-black/60 backdrop-blur-sm transition', open ? 'opacity-100' : 'pointer-events-none opacity-0')}
+          onClick={onClose}
+        />
+      )}
       <aside
+        id="side-menu"
+        aria-label="Main menu"
+        inert={!open}
         className={clsx(
-          'fixed inset-y-0 left-0 z-40 flex w-[min(16rem,85vw)] flex-col lg:w-64 border-r border-line/[0.06] bg-ink-900/95 backdrop-blur-xl transition-transform lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-40 flex w-[min(16rem,85vw)] flex-col lg:w-64 border-r border-line/[0.06] bg-ink-900/95 backdrop-blur-xl transition-transform duration-300 ease-out',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex h-16 items-center gap-3 border-b border-line/[0.06] px-5">
+        <div className="flex h-12 items-center gap-3 border-b border-line/[0.06] px-5 sm:h-13">
           <AppIcon />
           <div>
             <p className="leading-none">
@@ -73,26 +56,17 @@ export default function Sidebar({ open, onClose }) {
           </div>
         </div>
 
-        <nav className="flex-1 space-y-3 overflow-y-auto px-3 py-5">
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           {NAV.map((group) => (
             <div key={group.section}>
-              <button
-                type="button"
-                onClick={() => toggleGroup(group.section)}
-                aria-expanded={!collapsed[group.section]}
-                className="flex min-h-8 w-full items-center justify-between rounded-md px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-400/70 transition hover:text-ink-300"
-              >
-                {group.section}
-                <ChevronDown className={clsx('h-3.5 w-3.5 transition-transform duration-200', collapsed[group.section] && '-rotate-90')} />
-              </button>
-              <div className={clsx('grid transition-[grid-template-rows] duration-200 ease-out', collapsed[group.section] ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]')}>
-              <ul className="space-y-0.5 overflow-hidden pt-1">
+              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-400/70">{group.section}</p>
+              <ul className="space-y-0.5">
                 {group.items.map(({ to, label, icon: Icon, end }) => (
                   <li key={to}>
                     <NavLink
                       to={to}
                       end={end ?? to === '/network'}
-                      onClick={onClose}
+                      onClick={overlay ? onClose : undefined}
                       className={({ isActive }) =>
                         clsx(
                           'group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition lg:py-2',
@@ -111,21 +85,9 @@ export default function Sidebar({ open, onClose }) {
                   </li>
                 ))}
               </ul>
-              </div>
             </div>
           ))}
         </nav>
-
-        <div className="m-3 mb-[max(0.75rem,env(safe-area-inset-bottom))] rounded-xl border border-line/[0.06] bg-ink-850/80 p-3">
-          <div className="flex items-center gap-2 text-xs text-ink-300">
-            <span className="relative flex h-2 w-2">
-              <span className={clsx('absolute inline-flex h-full w-full animate-ping rounded-full opacity-60', STATUS_DOT[status.tone])} />
-              <span className={clsx('relative inline-flex h-2 w-2 rounded-full', STATUS_DOT[status.tone])} />
-            </span>
-            {status.tone === 'up' ? 'Connected to field API' : status.label}
-          </div>
-          <p className="mt-1 text-[11px] text-ink-400">Same data as the mobile app</p>
-        </div>
       </aside>
     </>
   );

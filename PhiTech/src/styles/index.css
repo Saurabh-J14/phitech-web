@@ -7,15 +7,16 @@
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --color-ink-950: #060912;
-  --color-ink-900: #0a0f1c;
-  --color-ink-850: #0e1526;
-  --color-ink-800: #121a2e;
-  --color-ink-700: #1c2640;
-  --color-ink-600: #2a3656;
-  --color-ink-400: #7c89a8;
-  --color-ink-300: #a3aec7;
-  --color-ink-100: #e6ebf5;
+  /* Dark theme: soft slate (not near-black) so cards, borders and grey text stay readable. */
+  --color-ink-950: #10151f;
+  --color-ink-900: #161c2a;
+  --color-ink-850: #1b2232;
+  --color-ink-800: #21293b;
+  --color-ink-700: #2b3449;
+  --color-ink-600: #3b4660;
+  --color-ink-400: #97a3bc;
+  --color-ink-300: #bcc5d8;
+  --color-ink-100: #edf1f8;
   --color-ink-50: #ffffff;
   --color-line: #ffffff;
 
@@ -28,30 +29,31 @@
 
 :root {
   color-scheme: dark;
-  --panel-shadow: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 20px 40px -24px rgb(0 0 0 / 0.6);
-  --page-glow-a: rgb(99 102 241 / 0.12);
-  --page-glow-b: rgb(6 182 212 / 0.08);
+  --panel-shadow: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 16px 32px -20px rgb(0 0 0 / 0.45);
+  --page-glow-a: rgb(99 102 241 / 0.10);
+  --page-glow-b: rgb(6 182 212 / 0.06);
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --panel-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -16px rgb(15 23 42 / 0.12);
+  --panel-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 10px 28px -14px rgb(15 23 42 / 0.16);
   --page-glow-a: rgb(99 102 241 / 0.07);
   --page-glow-b: rgb(6 182 212 / 0.06);
 
-  --color-ink-950: #f3f6fb;
+  /* Light theme: grey-blue page with solid white cards so sections stand apart; stronger grey text. */
+  --color-ink-950: #e9eef5;
   --color-ink-900: #ffffff;
-  --color-ink-850: #f5f7fb;
-  --color-ink-800: #eef2f8;
-  --color-ink-700: #dfe5ef;
-  --color-ink-600: #c3cddd;
-  --color-ink-400: #64748b;
-  --color-ink-300: #475569;
-  --color-ink-100: #1e293b;
+  --color-ink-850: #f3f6fa;
+  --color-ink-800: #e8edf4;
+  --color-ink-700: #d5dce7;
+  --color-ink-600: #b5c0d1;
+  --color-ink-400: #556377;
+  --color-ink-300: #3a4657;
+  --color-ink-100: #172033;
   --color-ink-50: #0b1220;
   --color-line: #0f172a;
 
-  --color-brand-400: #0891b2;
+  --color-brand-400: #0e7490;
   --color-mark-red: #d1261c;
   --color-mark-blue: #1d3f94;
 
@@ -141,4 +143,48 @@
 .min-h-app {
   min-height: 100vh;
   min-height: 100dvh;
+}
+
+/* Dark mode: soft cyan light rising from the bottom of the screen.
+   A fixed layer behind the app (z-index -1), so cards and text sit on top and it never blocks clicks. */
+@layer base {
+  :root:not([data-theme='light']) body::before {
+    content: '';
+    position: fixed;
+    inset: auto 0 0 0;
+    height: 70vh;
+    z-index: -1;
+    pointer-events: none;
+    /* One brand colour, fading to transparent as it rises. */
+    background: radial-gradient(70% 80% at 50% 100%, rgb(6 182 212 / 0.22), rgb(6 182 212 / 0.08) 45%, transparent 75%);
+    transform-origin: 50% 100%;
+    animation: bottom-glow 14s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes bottom-glow {
+  from {
+    opacity: 0.8;
+    transform: scaleY(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1.06);
+  }
+}
+
+/* People who turn off motion in their phone/PC settings get the same glow, standing still. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-theme='light']) body::before {
+    animation: none;
+  }
+}
+
+/* Light mode: solid cards and clearer borders (the shared 6-8% borders are made for dark mode). */
+:root[data-theme='light'] .panel {
+  background-color: #ffffff;
+  border-color: rgb(15 23 42 / 0.1);
+}
+:root[data-theme='light'] .field {
+  border-color: rgb(15 23 42 / 0.14);
 }

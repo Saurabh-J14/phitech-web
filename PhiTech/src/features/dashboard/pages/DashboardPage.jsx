@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import clsx from 'clsx';
 import AnimatedTabs from '@/components/rare/AnimatedTabs';
 import LiquidTooltip from '@/components/rare/LiquidTooltip';
 import { useNavigate } from 'react-router-dom';
@@ -60,12 +61,13 @@ export default function DashboardPage() {
   const loadingCounts = total.isLoading || completed.isLoading || pending.isLoading;
 
 
+  const refreshing = total.isFetching || completed.isFetching || pending.isFetching || substations.isFetching;
   const refresh = () => [total, completed, pending, substations].forEach((q) => q.refetch());
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight text-ink-50">{firstName ? `Welcome back, ${firstName}` : 'Welcome back'}</h1>
           {!loadingCounts && (
             <p className="mt-0.5 text-sm text-ink-400">
@@ -73,10 +75,17 @@ export default function DashboardPage() {
             </p>
           )}
         </div>
-        <LiquidTooltip text="Reload counts, chart, table and substations" placement="bottom">
-        <Button variant="secondary" icon={RefreshCw} loading={total.isFetching || completed.isFetching || pending.isFetching || substations.isFetching} onClick={refresh}>
-          Refresh
-        </Button>
+        <LiquidTooltip text={refreshing ? 'Refreshing…' : 'Refresh data'} placement="bottom">
+          <button
+            type="button"
+            onClick={refresh}
+            disabled={refreshing}
+            aria-label="Refresh data"
+            aria-busy={refreshing || undefined}
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-line/[0.08] bg-ink-850 text-ink-300 transition hover:border-brand-500/40 hover:text-brand-400 active:scale-95 disabled:cursor-wait"
+          >
+            <RefreshCw className={clsx('h-4 w-4', refreshing && 'animate-spin text-brand-400')} />
+          </button>
         </LiquidTooltip>
       </div>
 
@@ -122,7 +131,7 @@ export default function DashboardPage() {
       </div>
 
       <section ref={tableRef} className="panel flex min-h-[320px] flex-1 scroll-mt-20 flex-col overflow-hidden">
-        <div className="flex shrink-0 items-center overflow-x-auto border-b border-line/[0.06] px-3 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex shrink-0 items-center overflow-x-auto border-b border-line/[0.06] px-3 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <AnimatedTabs
             layoutId="dashboard-tab"
             className="w-max shrink-0 shadow-none"
