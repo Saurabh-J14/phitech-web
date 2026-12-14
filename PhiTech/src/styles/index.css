@@ -242,3 +242,49 @@
     opacity: 0;
   }
 }
+
+/* Login background: animated power network (GridFlowBackground). */
+:root {
+  --flow-line: rgb(148 163 184 / 0.16);
+  --flow-node: rgb(148 163 184 / 0.35);
+  --flow-node-strong: rgb(34 211 238 / 0.55);
+  --flow-pulse: rgb(34 211 238);
+  --flow-bg: #10151f;
+}
+:root[data-theme='light'] {
+  --flow-line: rgb(15 23 42 / 0.12);
+  --flow-node: rgb(15 23 42 / 0.25);
+  --flow-node-strong: rgb(14 116 144 / 0.6);
+  --flow-pulse: rgb(8 145 178);
+  --flow-bg: #e9eef5;
+}
+@keyframes login-aurora {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, -3%, 0) scale(1.08);
+  }
+}
+.login-aurora {
+  animation: login-aurora 16s ease-in-out infinite;
+}
+@keyframes login-flow-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.login-flow-dash {
+  stroke-dasharray: 4 8;
+  animation: login-flow-dash 1.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid-flow-pulses {
+    display: none;
+  }
+  .login-aurora,
+  .login-flow-dash {
+    animation: none;
+  }
+}

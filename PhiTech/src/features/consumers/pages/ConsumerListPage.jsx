@@ -30,7 +30,7 @@ export default function ConsumerListPage() {
       <Card className="mb-3">
         <NetworkPicker value={net} onChange={setNet} withDt />
         {net.feederId && !net.dtName && (
-          <p className="mt-3 text-xs text-amber-300/80">Tip: select a DT. The consumer you open will be mapped to it, like in the mobile app.</p>
+          <p className="mt-3 text-xs text-amber-300/80">Tip: select a DT. The consumer you open will be mapped to it.</p>
         )}
       </Card>
 
